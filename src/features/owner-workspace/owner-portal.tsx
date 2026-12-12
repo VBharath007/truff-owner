@@ -1500,6 +1500,7 @@ export function OwnerPortalDashboard({
       setNewCaptainName('');
       setNewCaptainPhone('');
       setNewTeamNotes('');
+      void fetchDb();
     } else {
       showToast(`❌ ${data.error || 'Failed to save team'}`);
     }
@@ -1516,6 +1517,7 @@ export function OwnerPortalDashboard({
     if (data.success) {
       showToast('✓ Team removed');
       setSelectedTeamHistory(null);
+      void fetchDb();
     } else {
       showToast(`❌ ${data.error || 'Error deleting team'}`);
     }

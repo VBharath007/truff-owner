@@ -285,7 +285,13 @@ export async function dispatchOwnerAction(
   action: string,
   payload: Record<string, any>,
   currentDb: TurfDatabaseState | null
-): Promise<{ success: boolean; error?: string; booking?: TurfBooking; turf?: Turf }> {
+): Promise<{
+  success: boolean;
+  error?: string;
+  booking?: TurfBooking;
+  turf?: Turf;
+  team?: RegisteredTeam;
+}> {
   try {
     const apiRes = await fetch(RAILWAY_TURF_SYNC_URL, {
       method: 'POST',
