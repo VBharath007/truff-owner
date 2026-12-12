@@ -35,6 +35,7 @@ import {
 } from '../../lib/turf-sync';
 import {
   dispatchOwnerAction,
+  fetchRailwayOwnerState,
   ownerLoginFirebase,
   ownerRegisterFirebase,
   ownerSignOutFirebase,
@@ -500,9 +501,17 @@ export function OwnerPortalDashboard({
     setTimeout(() => setToastMsg(''), 3500);
   }
 
-  // Live real-time Firestore subscription (shared across Web, Owner Web & Mobile)
+  // Live Railway API + real-time Firestore subscription (shared across Web, Owner Web & Mobile)
   // with local /api/turf-sync + localStorage fallback when offline
   async function fetchDb() {
+    const railwayState = await fetchRailwayOwnerState();
+    if (railwayState && railwayState.turfs.length > 0) {
+      setDbState(railwayState);
+      try {
+        localStorage.setItem('turf_owner_static_db', JSON.stringify(railwayState));
+      } catch {}
+      return;
+    }
     try {
       const res = await fetch('/api/turf-sync', {
         headers: { Accept: 'application/json' },
@@ -524,6 +533,8 @@ export function OwnerPortalDashboard({
         if (parsed?.turfs?.length) setDbState(parsed);
       }
     } catch {}
+
+    void fetchDb();
 
     const unsub = subscribeOwnerFirestoreState(
       (liveState) => {

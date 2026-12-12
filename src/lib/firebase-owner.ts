@@ -56,6 +56,10 @@ export const firebaseApp: FirebaseApp = getApps().length
 export const firebaseAuth: Auth = getAuth(firebaseApp);
 export const firestoreDb: Firestore = getFirestore(firebaseApp);
 
+export const RAILWAY_TURF_SYNC_URL =
+  process.env.NEXT_PUBLIC_TURF_SYNC_URL ||
+  'https://truff-backend-production.up.railway.app/api/v1/turf-sync';
+
 export interface OwnerAuthSession {
   uid?: string;
   name: string;
@@ -255,11 +259,51 @@ function mirrorLocalApi(action: string, payload: unknown) {
   }).catch(() => {});
 }
 
+export async function fetchRailwayOwnerState(): Promise<TurfDatabaseState | null> {
+  try {
+    const res = await fetch(RAILWAY_TURF_SYNC_URL, {
+      headers: { Accept: 'application/json' },
+      cache: 'no-store',
+    });
+    if (!res.ok) return null;
+    const json = await res.json();
+    const raw = json?.data || json;
+    if (raw && Array.isArray(raw.turfs)) {
+      return {
+        turfs: raw.turfs,
+        leaves: Array.isArray(raw.leaves) ? raw.leaves : [],
+        blockedSlots: Array.isArray(raw.blockedSlots) ? raw.blockedSlots : [],
+        bookings: Array.isArray(raw.bookings) ? raw.bookings : [],
+        teams: Array.isArray(raw.teams) ? raw.teams : [],
+      };
+    }
+  } catch {}
+  return null;
+}
+
 export async function dispatchOwnerAction(
   action: string,
   payload: Record<string, any>,
   currentDb: TurfDatabaseState | null
 ): Promise<{ success: boolean; error?: string; booking?: TurfBooking; turf?: Turf }> {
+  try {
+    const apiRes = await fetch(RAILWAY_TURF_SYNC_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action, payload }),
+    });
+    if (apiRes.ok) {
+      const apiJson = await apiRes.json();
+      if (apiJson?.success) {
+        mirrorLocalApi(action, payload);
+        return apiJson;
+      }
+      if (apiJson?.error) {
+        return { success: false, error: String(apiJson.error) };
+      }
+    }
+  } catch {}
+
   const db: TurfDatabaseState = currentDb || {
     turfs: [],
     leaves: [],
