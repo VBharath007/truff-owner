@@ -13,7 +13,7 @@ import {
   formatHour,
   TurfBooking,
   RegisteredTeam
-} from '@turf/contracts/turf-sync';
+} from '../../../lib/turf-sync';
 
 // Find project root data/turf-db.json
 async function getDbFilePath(): Promise<string> {

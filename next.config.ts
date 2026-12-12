@@ -1,10 +1,12 @@
-import path from 'node:path';
 import type { NextConfig } from 'next';
+
+const isStaticExport = process.env.NEXT_OUTPUT_EXPORT === '1';
 
 const config: NextConfig = {
   poweredByHeader: false,
+  output: isStaticExport ? 'export' : undefined,
   turbopack: {
-    root: path.resolve(__dirname, '../..'),
+    root: process.cwd(),
   },
   images: {
     unoptimized: true,
@@ -15,18 +17,22 @@ const config: NextConfig = {
       },
     ],
   },
-  async rewrites() {
-    return [
-      {
-        source: '/owner',
-        destination: '/',
-      },
-      {
-        source: '/owner/:path*',
-        destination: '/:path*',
-      },
-    ];
-  },
+  ...(isStaticExport
+    ? {}
+    : {
+        async rewrites() {
+          return [
+            {
+              source: '/owner',
+              destination: '/',
+            },
+            {
+              source: '/owner/:path*',
+              destination: '/:path*',
+            },
+          ];
+        },
+      }),
 };
 
 export default config;

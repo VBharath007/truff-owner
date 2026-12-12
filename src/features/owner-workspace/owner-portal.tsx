@@ -32,7 +32,7 @@ import {
   isShuttleCourtTurf,
   calculateDynamicPrice,
   RegisteredTeam
-} from '@turf/contracts/turf-sync';
+} from '../../lib/turf-sync';
 
 export type TurfMapPin = {
   id: string;
@@ -483,7 +483,9 @@ export function OwnerPortalDashboard({
     setTimeout(() => setToastMsg(''), 3500);
   }
 
-  // Fetch real-time state from shared API with graceful offline fallback
+  // Fetch real-time state from shared API with static-export localStorage fallback
+  const [apiAvailable, setApiAvailable] = useState(true);
+
   async function fetchDb() {
     try {
       const res = await fetch('/api/turf-sync', {
@@ -491,22 +493,73 @@ export function OwnerPortalDashboard({
         cache: 'no-store'
       });
       if (!res.ok) {
-        return;
+        throw new Error('static-mode');
       }
       const json = await res.json();
       if (json && json.success && json.data) {
+        setApiAvailable(true);
         setDbState(json.data);
       }
     } catch {
-      // Quietly ignore network blips or unready server state during dev reloads
+      setApiAvailable(false);
+      setDbState((prev) => {
+        if (prev) return prev;
+        try {
+          const cached = localStorage.getItem('turf_owner_static_db');
+          if (cached) return JSON.parse(cached) as TurfDatabaseState;
+        } catch {}
+        return {
+          turfs: [
+            {
+              id: 'turf-1',
+              slug: 'madurai-arena-pro',
+              name: 'Madurai Arena Pro FIFA Pitch',
+              sport: 'Football',
+              location: {
+                address: 'KK Nagar Main Road',
+                area: 'KK Nagar',
+                city: 'Madurai',
+                state: 'Tamil Nadu',
+                lat: 9.9252,
+                lng: 78.1198,
+                googleMapsUrl: 'https://maps.google.com/?q=9.9252,78.1198',
+              },
+              description: 'Official 7-a-side & 5-a-side FIFA approved shock-absorbing turf with German floodlights.',
+              images: ['/images/arena.jpg'],
+              operatingHours: { openHour: 6, closeHour: 23 },
+              defaultHourlyRate: 1200,
+              facilities: ['Floodlights', 'FIFA Grade Synthetic Turf', 'Dressing Rooms', 'Water Station', 'Parking'],
+              pricingRules: [
+                { id: 'pr-1', durationHours: 1, membersCount: 3, priceRupees: 200 },
+                { id: 'pr-2', durationHours: 1, membersCount: 5, priceRupees: 500 },
+                { id: 'pr-3', durationHours: 2, membersCount: 5, priceRupees: 1000 },
+              ],
+            },
+          ],
+          leaves: [],
+          blockedSlots: [],
+          bookings: [],
+          teams: [],
+        };
+      });
     }
   }
 
   useEffect(() => {
+    if (!apiAvailable && dbState) {
+      try {
+        localStorage.setItem('turf_owner_static_db', JSON.stringify(dbState));
+      } catch {}
+    }
+  }, [apiAvailable, dbState]);
+
+  useEffect(() => {
     fetchDb();
-    const timer = setInterval(fetchDb, 3000);
+    const timer = setInterval(() => {
+      if (apiAvailable) fetchDb();
+    }, 3000);
     return () => clearInterval(timer);
-  }, []);
+  }, [apiAvailable]);
 
   // Active turf object
   const activeTurf: Turf = useMemo(() => {
