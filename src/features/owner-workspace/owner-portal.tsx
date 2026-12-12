@@ -33,6 +33,14 @@ import {
   calculateDynamicPrice,
   RegisteredTeam
 } from '../../lib/turf-sync';
+import {
+  dispatchOwnerAction,
+  ownerLoginFirebase,
+  ownerRegisterFirebase,
+  ownerSignOutFirebase,
+  subscribeOwnerFirebaseAuth,
+  subscribeOwnerFirestoreState,
+} from '../../lib/firebase-owner';
 
 export type TurfMapPin = {
   id: string;
@@ -177,7 +185,14 @@ export function OwnerPortalDashboard({
   const [showAuthPassword, setShowAuthPassword] = useState(false);
   const [authErrorMsg, setAuthErrorMsg] = useState('');
 
-  function handleOwnerLoginSubmit(e: React.FormEvent) {
+  useEffect(() => {
+    const unsubAuth = subscribeOwnerFirebaseAuth((session) => {
+      if (session) setOwnerSession(session);
+    });
+    return () => unsubAuth();
+  }, []);
+
+  async function handleOwnerLoginSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!authEmailInput.includes('@')) {
       setAuthErrorMsg('Please enter a valid owner email');
@@ -187,20 +202,19 @@ export function OwnerPortalDashboard({
       setAuthErrorMsg('Password must be at least 6 characters');
       return;
     }
-    const namePart = authEmailInput.split('@')[0];
-    setOwnerSession({
-      name: namePart.charAt(0).toUpperCase() + namePart.slice(1) + ' (Owner)',
-      email: authEmailInput.trim(),
-      phone: '+91 98421 23456',
-      brand: 'Madurai Arena Pro Hub'
-    });
-    setAuthViewMode('profile');
-    setAuthModalOpen(false);
-    setAuthErrorMsg('');
-    showToast('Welcome back, Turf Owner!');
+    const res = await ownerLoginFirebase(authEmailInput, authPassInput);
+    if (res.ok && res.session) {
+      setOwnerSession(res.session);
+      setAuthViewMode('profile');
+      setAuthModalOpen(false);
+      setAuthErrorMsg('');
+      showToast(`✓ Signed in as ${res.session.name} (Firebase Live)`);
+      return;
+    }
+    setAuthErrorMsg(res.error || 'Could not sign in with Firebase');
   }
 
-  function handleOwnerRegisterSubmit(e: React.FormEvent) {
+  async function handleOwnerRegisterSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!authNameInput.trim()) {
       setAuthErrorMsg('Please enter your full name');
@@ -218,16 +232,22 @@ export function OwnerPortalDashboard({
       setAuthErrorMsg('Password must be at least 6 characters');
       return;
     }
-    setOwnerSession({
-      name: authNameInput.trim(),
-      email: authEmailInput.trim(),
-      phone: authPhoneInput.trim(),
-      brand: authBrandInput.trim() || `${authNameInput.trim()}'s Sports Arena`
+    const res = await ownerRegisterFirebase({
+      name: authNameInput,
+      email: authEmailInput,
+      phone: authPhoneInput,
+      brand: authBrandInput,
+      password: authPassInput,
     });
-    setAuthViewMode('profile');
-    setAuthModalOpen(false);
-    setAuthErrorMsg('');
-    showToast(`🎉 Welcome, ${authNameInput}! Owner account registered successfully.`);
+    if (res.ok && res.session) {
+      setOwnerSession(res.session);
+      setAuthViewMode('profile');
+      setAuthModalOpen(false);
+      setAuthErrorMsg('');
+      showToast(`🎉 Welcome, ${res.session.name}! Owner account synced on Firebase.`);
+      return;
+    }
+    setAuthErrorMsg(res.error || 'Could not register owner on Firebase');
   }
 
   // Create Turf State
@@ -372,23 +392,20 @@ export function OwnerPortalDashboard({
       };
     });
 
-    try {
-      await fetch('/api/turf-sync', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          action: 'CREATE_TURF',
-          payload: { turf: createdTurf },
-        }),
-      });
-    } catch {
-      // ignore transient network issues; optimistic state remains
+    const result = await dispatchOwnerAction(
+      'CREATE_TURF',
+      { turf: createdTurf },
+      dbState
+    );
+    if (!result.success) {
+      setCreateTurfError(result.error || 'Failed to sync turf to Firebase');
+      return;
     }
 
     setSelectedTurfId(newId);
     setCreateTurfModalOpen(false);
     setCreateTurfError('');
-    setToastMsg(`🎉 "${createdTurf.name}" created & synced live to Web!`);
+    setToastMsg(`🎉 "${createdTurf.name}" created & synced live to Firebase!`);
   }
   const [activeTab, setActiveTab] = useState<'dashboard' | 'calendar' | 'players' | 'turfs' | 'analytics' | 'settings'>(normalizedInitial);
   const [dbState, setDbState] = useState<TurfDatabaseState | null>(null);
@@ -483,83 +500,48 @@ export function OwnerPortalDashboard({
     setTimeout(() => setToastMsg(''), 3500);
   }
 
-  // Fetch real-time state from shared API with static-export localStorage fallback
-  const [apiAvailable, setApiAvailable] = useState(true);
-
+  // Live real-time Firestore subscription (shared across Web, Owner Web & Mobile)
+  // with local /api/turf-sync + localStorage fallback when offline
   async function fetchDb() {
     try {
       const res = await fetch('/api/turf-sync', {
         headers: { Accept: 'application/json' },
         cache: 'no-store'
       });
-      if (!res.ok) {
-        throw new Error('static-mode');
-      }
+      if (!res.ok) return;
       const json = await res.json();
       if (json && json.success && json.data) {
-        setApiAvailable(true);
-        setDbState(json.data);
+        setDbState((prev) => prev || json.data);
       }
-    } catch {
-      setApiAvailable(false);
-      setDbState((prev) => {
-        if (prev) return prev;
-        try {
-          const cached = localStorage.getItem('turf_owner_static_db');
-          if (cached) return JSON.parse(cached) as TurfDatabaseState;
-        } catch {}
-        return {
-          turfs: [
-            {
-              id: 'turf-1',
-              slug: 'madurai-arena-pro',
-              name: 'Madurai Arena Pro FIFA Pitch',
-              sport: 'Football',
-              location: {
-                address: 'KK Nagar Main Road',
-                area: 'KK Nagar',
-                city: 'Madurai',
-                state: 'Tamil Nadu',
-                lat: 9.9252,
-                lng: 78.1198,
-                googleMapsUrl: 'https://maps.google.com/?q=9.9252,78.1198',
-              },
-              description: 'Official 7-a-side & 5-a-side FIFA approved shock-absorbing turf with German floodlights.',
-              images: ['/images/arena.jpg'],
-              operatingHours: { openHour: 6, closeHour: 23 },
-              defaultHourlyRate: 1200,
-              facilities: ['Floodlights', 'FIFA Grade Synthetic Turf', 'Dressing Rooms', 'Water Station', 'Parking'],
-              pricingRules: [
-                { id: 'pr-1', durationHours: 1, membersCount: 3, priceRupees: 200 },
-                { id: 'pr-2', durationHours: 1, membersCount: 5, priceRupees: 500 },
-                { id: 'pr-3', durationHours: 2, membersCount: 5, priceRupees: 1000 },
-              ],
-            },
-          ],
-          leaves: [],
-          blockedSlots: [],
-          bookings: [],
-          teams: [],
-        };
-      });
-    }
+    } catch {}
   }
 
   useEffect(() => {
-    if (!apiAvailable && dbState) {
-      try {
-        localStorage.setItem('turf_owner_static_db', JSON.stringify(dbState));
-      } catch {}
-    }
-  }, [apiAvailable, dbState]);
+    try {
+      const cached = localStorage.getItem('turf_owner_static_db');
+      if (cached) {
+        const parsed = JSON.parse(cached) as TurfDatabaseState;
+        if (parsed?.turfs?.length) setDbState(parsed);
+      }
+    } catch {}
 
-  useEffect(() => {
-    fetchDb();
-    const timer = setInterval(() => {
-      if (apiAvailable) fetchDb();
-    }, 3000);
-    return () => clearInterval(timer);
-  }, [apiAvailable]);
+    const unsub = subscribeOwnerFirestoreState(
+      (liveState) => {
+        if (liveState.turfs.length > 0 || liveState.bookings.length > 0) {
+          setDbState(liveState);
+          try {
+            localStorage.setItem('turf_owner_static_db', JSON.stringify(liveState));
+          } catch {}
+        } else {
+          void fetchDb();
+        }
+      },
+      () => {
+        void fetchDb();
+      }
+    );
+    return () => unsub();
+  }, []);
 
   // Active turf object
   const activeTurf: Turf = useMemo(() => {
@@ -1284,54 +1266,40 @@ export function OwnerPortalDashboard({
 
   // Toggle single slot maintenance / block
   async function handleToggleSlot(hour: number) {
-    try {
-      const res = await fetch('/api/turf-sync', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          action: 'TOGGLE_SLOT_BLOCK',
-          payload: {
-            turfId: activeTurf.id,
-            dateStr: selectedDateStr,
-            hour,
-            reason: 'Turf Maintenance / Slot Off'
-          }
-        })
-      });
-      const data = await res.json();
-      if (data.success) {
-        showToast(`✓ Updated slot ${formatHour(hour)} for ${activeTurf.name}`);
-        fetchDb();
-      }
-    } catch {
-      showToast('❌ Error updating slot');
+    const data = await dispatchOwnerAction(
+      'TOGGLE_SLOT_BLOCK',
+      {
+        turfId: activeTurf.id,
+        dateStr: selectedDateStr,
+        hour,
+        reason: 'Turf Maintenance / Slot Off',
+      },
+      dbState
+    );
+    if (data.success) {
+      showToast(`✓ Updated slot ${formatHour(hour)} for ${activeTurf.name}`);
+    } else {
+      showToast(`❌ ${data.error || 'Error updating slot'}`);
     }
   }
 
   // Toggle entire day leave
   async function handleToggleDayLeave() {
-    try {
-      const newLeave = !isSelectedDateLeave;
-      const res = await fetch('/api/turf-sync', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          action: 'SET_LEAVE',
-          payload: {
-            turfId: activeTurf.id,
-            dateStr: selectedDateStr,
-            isLeave: newLeave,
-            reason: 'Turf Closed / Owner Leave'
-          }
-        })
-      });
-      const data = await res.json();
-      if (data.success) {
-        showToast(newLeave ? `🏖️ Marked ${selectedDateStr} as Leave!` : `✓ Re-opened ${selectedDateStr} for matches!`);
-        fetchDb();
-      }
-    } catch {
-      showToast('❌ Error setting leave');
+    const newLeave = !isSelectedDateLeave;
+    const data = await dispatchOwnerAction(
+      'SET_LEAVE',
+      {
+        turfId: activeTurf.id,
+        dateStr: selectedDateStr,
+        isLeave: newLeave,
+        reason: 'Turf Closed / Owner Leave',
+      },
+      dbState
+    );
+    if (data.success) {
+      showToast(newLeave ? `🏖️ Marked ${selectedDateStr} as Leave!` : `✓ Re-opened ${selectedDateStr} for matches!`);
+    } else {
+      showToast(`❌ ${data.error || 'Error setting leave'}`);
     }
   }
 
@@ -1343,130 +1311,98 @@ export function OwnerPortalDashboard({
 
     for (let d = start; d <= end; d++) {
       const dateStr = `${currentMonth.year}-${String(currentMonth.monthIndex + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-      await fetch('/api/turf-sync', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          action: 'SET_LEAVE',
-          payload: {
-            turfId: activeTurf.id,
-            dateStr,
-            isLeave: true,
-            reason: customLeaveReason
-          }
-        })
-      });
+      await dispatchOwnerAction(
+        'SET_LEAVE',
+        {
+          turfId: activeTurf.id,
+          dateStr,
+          isLeave: true,
+          reason: customLeaveReason,
+        },
+        dbState
+      );
     }
 
     setLeaveModalOpen(false);
     showToast(`✓ Applied leave from day ${start} to ${end} (${customLeaveReason})`);
-    fetchDb();
   }
 
   // Add pricing rule
   async function handleAddPricingRule(e: React.FormEvent) {
     e.preventDefault();
-    try {
-      const res = await fetch('/api/turf-sync', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          action: 'ADD_PRICING_RULE',
-          payload: {
-            turfId: activeTurf.id,
-            durationHours: ruleDuration,
-            membersCount: ruleMembers,
-            priceRupees: rulePrice
-          }
-        })
-      });
-      const data = await res.json();
-      if (data.success) {
-        showToast(`✓ Added pricing rule: ${ruleDuration}h, ${ruleMembers} players = ₹${rulePrice}`);
-        setPricingModalOpen(false);
-        fetchDb();
-      }
-    } catch {
-      showToast('❌ Error adding pricing rule');
+    const data = await dispatchOwnerAction(
+      'ADD_PRICING_RULE',
+      {
+        turfId: activeTurf.id,
+        durationHours: ruleDuration,
+        membersCount: ruleMembers,
+        priceRupees: rulePrice,
+      },
+      dbState
+    );
+    if (data.success) {
+      showToast(`✓ Added pricing rule: ${ruleDuration}h, ${ruleMembers} players = ₹${rulePrice}`);
+      setPricingModalOpen(false);
+    } else {
+      showToast(`❌ ${data.error || 'Error adding pricing rule'}`);
     }
   }
 
   // Delete pricing rule
   async function handleDeletePricingRule(ruleId: string) {
-    try {
-      const res = await fetch('/api/turf-sync', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          action: 'DELETE_PRICING_RULE',
-          payload: { turfId: activeTurf.id, ruleId }
-        })
-      });
-      const data = await res.json();
-      if (data.success) {
-        showToast('✓ Deleted pricing rule');
-        fetchDb();
-      }
-    } catch {
-      showToast('❌ Error deleting pricing rule');
+    const data = await dispatchOwnerAction(
+      'DELETE_PRICING_RULE',
+      { turfId: activeTurf.id, ruleId },
+      dbState
+    );
+    if (data.success) {
+      showToast('✓ Deleted pricing rule');
+    } else {
+      showToast(`❌ ${data.error || 'Error deleting pricing rule'}`);
     }
   }
 
   // Update turf details
   async function handleSaveTurfDetails(e: React.FormEvent) {
     e.preventDefault();
-    try {
-      const res = await fetch('/api/turf-sync', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          action: 'UPDATE_TURF',
-          payload: {
-            turfId: activeTurf.id,
-            updates: {
-              name: turfNameInput,
-              description: turfDescInput,
-              location: {
-                ...activeTurf.location,
-                address: turfAddressInput
-              },
-              operatingHours: {
-                openHour: Number(turfOpenHour),
-                closeHour: Number(turfCloseHour)
-              }
-            }
-          }
-        })
-      });
-      const data = await res.json();
-      if (data.success) {
-        showToast(`✓ Updated details for ${turfNameInput}`);
-        setEditTurfModalOpen(false);
-        fetchDb();
-      }
-    } catch {
-      showToast('❌ Error updating turf');
+    const data = await dispatchOwnerAction(
+      'UPDATE_TURF',
+      {
+        turfId: activeTurf.id,
+        updates: {
+          name: turfNameInput,
+          description: turfDescInput,
+          location: {
+            ...activeTurf.location,
+            address: turfAddressInput,
+          },
+          operatingHours: {
+            openHour: Number(turfOpenHour),
+            closeHour: Number(turfCloseHour),
+          },
+        },
+      },
+      dbState
+    );
+    if (data.success) {
+      showToast(`✓ Updated details for ${turfNameInput}`);
+      setEditTurfModalOpen(false);
+    } else {
+      showToast(`❌ ${data.error || 'Error updating turf'}`);
     }
   }
 
   // Update booking status
   async function handleUpdateBookingStatus(bookingId: string, status: 'Confirmed' | 'Rejected' | 'Cancelled') {
-    try {
-      const res = await fetch('/api/turf-sync', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          action: 'UPDATE_BOOKING_STATUS',
-          payload: { bookingId, status }
-        })
-      });
-      const data = await res.json();
-      if (data.success) {
-        showToast(`✓ Booking ${bookingId} marked as ${status}`);
-        fetchDb();
-      }
-    } catch {
-      showToast('❌ Error updating booking');
+    const data = await dispatchOwnerAction(
+      'UPDATE_BOOKING_STATUS',
+      { bookingId, status },
+      dbState
+    );
+    if (data.success) {
+      showToast(`✓ Booking ${bookingId} marked as ${status}`);
+    } else {
+      showToast(`❌ ${data.error || 'Error updating booking'}`);
     }
   }
 
@@ -1502,37 +1438,28 @@ export function OwnerPortalDashboard({
       showToast('❌ Selected time has already passed. Please select a current or upcoming hour.');
       return;
     }
-    try {
-      const res = await fetch('/api/turf-sync', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          action: 'CREATE_BOOKING',
-          payload: {
-            turfId: activeTurf.id,
-            dateStr: selectedDateStr,
-            startHour: walkinStartHour,
-            durationHours: walkinDuration,
-            membersCount: walkinMembers,
-            customerName: walkinPlayer || 'Walk-in Player',
-            customerPhone: walkinPhone || '+91 98421 00000',
-            customerTeam: 'Walk-in Squad',
-            notes: 'Booked directly by Owner'
-          }
-        })
-      });
-      const data = await res.json();
-      if (data.success) {
-        showToast(`✓ Booked ${walkinDuration} hrs for ${walkinPlayer || 'Player'}`);
-        setNewWalkinModalOpen(false);
-        setWalkinPlayer('');
-        setWalkinPhone('');
-        fetchDb();
-      } else {
-        showToast(`❌ ${data.error || 'Conflict in slots'}`);
-      }
-    } catch {
-      showToast('❌ Error creating booking');
+    const data = await dispatchOwnerAction(
+      'CREATE_BOOKING',
+      {
+        turfId: activeTurf.id,
+        dateStr: selectedDateStr,
+        startHour: walkinStartHour,
+        durationHours: walkinDuration,
+        membersCount: walkinMembers,
+        customerName: walkinPlayer || 'Walk-in Player',
+        customerPhone: walkinPhone || '+91 98421 00000',
+        customerTeam: 'Walk-in Squad',
+        notes: 'Booked directly by Owner',
+      },
+      dbState
+    );
+    if (data.success) {
+      showToast(`✓ Booked ${walkinDuration} hrs for ${walkinPlayer || 'Player'} (Synced Live)`);
+      setNewWalkinModalOpen(false);
+      setWalkinPlayer('');
+      setWalkinPhone('');
+    } else {
+      showToast(`❌ ${data.error || 'Conflict in slots'}`);
     }
   }
 
@@ -1543,59 +1470,43 @@ export function OwnerPortalDashboard({
       showToast('⚠️ Captain name is required');
       return;
     }
-    try {
-      const res = await fetch('/api/turf-sync', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          action: 'SAVE_TEAM',
-          payload: {
-            name: newTeamName.trim() || `${newCaptainName.trim()} Squad`,
-            captain: newCaptainName.trim(),
-            phone: newCaptainPhone.trim(),
-            sport: newTeamSport,
-            preferredTurfId: activeTurf.id,
-            notes: newTeamNotes.trim()
-          }
-        })
-      });
-      const data = await res.json();
-      if (data.success) {
-        showToast(`✓ Registered team "${newTeamName || newCaptainName}" successfully!`);
-        setRegisterTeamModalOpen(false);
-        setNewTeamName('');
-        setNewCaptainName('');
-        setNewCaptainPhone('');
-        setNewTeamNotes('');
-        fetchDb();
-      } else {
-        showToast(`❌ ${data.error || 'Failed to save team'}`);
-      }
-    } catch {
-      showToast('❌ Network error saving team');
+    const data = await dispatchOwnerAction(
+      'SAVE_TEAM',
+      {
+        name: newTeamName.trim() || `${newCaptainName.trim()} Squad`,
+        captain: newCaptainName.trim(),
+        phone: newCaptainPhone.trim(),
+        sport: newTeamSport,
+        preferredTurfId: activeTurf.id,
+        notes: newTeamNotes.trim(),
+      },
+      dbState
+    );
+    if (data.success) {
+      showToast(`✓ Registered team "${newTeamName || newCaptainName}" (Synced Live)`);
+      setRegisterTeamModalOpen(false);
+      setNewTeamName('');
+      setNewCaptainName('');
+      setNewCaptainPhone('');
+      setNewTeamNotes('');
+    } else {
+      showToast(`❌ ${data.error || 'Failed to save team'}`);
     }
   }
 
   // Delete registered team
   async function handleDeleteTeam(teamId: string) {
     if (!confirm('Are you sure you want to remove this team?')) return;
-    try {
-      const res = await fetch('/api/turf-sync', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          action: 'DELETE_TEAM',
-          payload: { teamId }
-        })
-      });
-      const data = await res.json();
-      if (data.success) {
-        showToast('✓ Team removed');
-        setSelectedTeamHistory(null);
-        fetchDb();
-      }
-    } catch {
-      showToast('❌ Error deleting team');
+    const data = await dispatchOwnerAction(
+      'DELETE_TEAM',
+      { teamId },
+      dbState
+    );
+    if (data.success) {
+      showToast('✓ Team removed');
+      setSelectedTeamHistory(null);
+    } else {
+      showToast(`❌ ${data.error || 'Error deleting team'}`);
     }
   }
 
@@ -4962,6 +4873,7 @@ export function OwnerPortalDashboard({
                       type="button"
                       className="liquid-signout-btn"
                       onClick={() => {
+                        void ownerSignOutFirebase();
                         setOwnerSession(null);
                         setAuthViewMode('form');
                         setToastMsg('Signed out of owner portal');
