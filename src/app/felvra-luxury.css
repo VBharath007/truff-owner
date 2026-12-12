@@ -8799,3 +8799,609 @@ html {
 
 
 
+
+
+/* ==========================================================================
+   STRATEGIC ORGANISED BOTANICAL OWNER PALETTE (LIGHT MODE)
+   Main: Warm Cloud #F7F8F3 | Sidebar: Pale Herb #EAF1E9 | Active/CTA: #355A48
+   Hover: #294738 | Cards: #FFFFFF | Border: #DDE7DD | Text: #283B32 / #78877C
+   Highlights: Sales #F6D96B | Orders #BFE5CC | Offers #F18C79
+   Status: Success #4E9A70 | Pending #E5B94F | Cancelled #D96E68 | Processing #829BC8
+   ========================================================================== */
+:root {
+  --owner-bg: #F7F8F3;
+  --owner-sidebar: #EAF1E9;
+  --owner-active: #355A48;
+  --owner-hover: #294738;
+  --owner-card: #FFFFFF;
+  --owner-border: #DDE7DD;
+  --owner-text: #283B32;
+  --owner-muted: #78877C;
+  --owner-sales: #F6D96B;
+  --owner-orders: #BFE5CC;
+  --owner-offers: #F18C79;
+  --owner-success: #4E9A70;
+  --owner-pending: #E5B94F;
+  --owner-cancelled: #D96E68;
+  --owner-processing: #829BC8;
+}
+
+.felvra-root-viewport[data-theme="light"] {
+  background: #F7F8F3 !important;
+  background-image: none !important;
+  color: #283B32 !important;
+}
+
+.felvra-root-viewport[data-theme="light"] .felvra-main-canvas {
+  background: #F7F8F3 !important;
+}
+
+/* Sidebar: Pale Herb #EAF1E9 + Active menu Deep Herb #355A48 */
+.felvra-root-viewport[data-theme="light"] .felvra-slim-sidebar {
+  background: #EAF1E9 !important;
+  border-right: 1px solid #DDE7DD !important;
+  box-shadow: none !important;
+}
+
+.felvra-root-viewport[data-theme="light"] .sidebar-icon-btn {
+  color: #283B32 !important;
+}
+
+.felvra-root-viewport[data-theme="light"] .sidebar-icon-btn:hover {
+  background: rgba(53, 90, 72, 0.10) !important;
+  border-color: #DDE7DD !important;
+  color: #283B32 !important;
+}
+
+.felvra-root-viewport[data-theme="light"] .sidebar-icon-btn.active-icon {
+  background: #355A48 !important;
+  border-color: #355A48 !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 4px 12px rgba(53, 90, 72, 0.22) !important;
+}
+
+.felvra-root-viewport[data-theme="light"] .sidebar-tooltip {
+  background: #283B32 !important;
+  border-color: #355A48 !important;
+  color: #FFFFFF !important;
+}
+
+/* Topbar & Selector Bar: Clean White + Soft Sage Border */
+.felvra-root-viewport[data-theme="light"] .felvra-topbar {
+  background: #FFFFFF !important;
+  border-bottom: 1px solid #DDE7DD !important;
+  box-shadow: 0 2px 10px rgba(40, 59, 50, 0.04) !important;
+}
+
+.felvra-root-viewport[data-theme="light"] .brand-primary-text,
+.felvra-root-viewport[data-theme="light"] .avatar-name {
+  color: #283B32 !important;
+}
+
+.felvra-root-viewport[data-theme="light"] .brand-secondary-text,
+.felvra-root-viewport[data-theme="light"] .user-profile-pill .avatar-role-label,
+.felvra-root-viewport[data-theme="light"] .user-profile-pill span:last-child {
+  color: #78877C !important;
+}
+
+.felvra-root-viewport[data-theme="light"] .topbar-search-box,
+.felvra-root-viewport[data-theme="light"] .topbar-theme-toggle,
+.felvra-root-viewport[data-theme="light"] .date-range-pill,
+.felvra-root-viewport[data-theme="light"] .topbar-bell-btn,
+.felvra-root-viewport[data-theme="light"] .user-profile-pill,
+.felvra-root-viewport[data-theme="light"] .turf-selector-bar,
+.felvra-root-viewport[data-theme="light"] .turf-tab-btn {
+  background: #FFFFFF !important;
+  border: 1px solid #DDE7DD !important;
+  color: #283B32 !important;
+  box-shadow: none !important;
+}
+
+.felvra-root-viewport[data-theme="light"] .topbar-search-box input {
+  color: #283B32 !important;
+}
+
+.felvra-root-viewport[data-theme="light"] .topbar-search-box input::placeholder {
+  color: #78877C !important;
+}
+
+.felvra-root-viewport[data-theme="light"] .turf-tab-btn.active-turf-tab {
+  background: #355A48 !important;
+  border-color: #355A48 !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 4px 12px rgba(53, 90, 72, 0.22) !important;
+}
+
+.felvra-root-viewport[data-theme="light"] .turf-tab-btn.active-turf-tab:hover {
+  background: #294738 !important;
+}
+
+/* Cards: Crisp White #FFFFFF + Soft Sage Border #DDE7DD (No rainbow card fills) */
+.felvra-root-viewport[data-theme="light"] .felvra-widget-card,
+.felvra-root-viewport[data-theme="light"] .glass-panel,
+.felvra-root-viewport[data-theme="light"] .aerial-map-overlay-card,
+.felvra-root-viewport[data-theme="light"] .team-card-luxury,
+.felvra-root-viewport[data-theme="light"] .reservations-panel-card,
+.felvra-root-viewport[data-theme="light"] .felvra-reservations-card,
+.felvra-root-viewport[data-theme="light"] .topbar-notifications-dropdown,
+.felvra-root-viewport[data-theme="light"] .felvra-aerial-map-card,
+.felvra-root-viewport[data-theme="light"] .ops-hub-widget,
+.felvra-root-viewport[data-theme="light"] .revenue-widget-card,
+.felvra-root-viewport[data-theme="light"] .pricing-matrix-card,
+.felvra-root-viewport[data-theme="light"] .ops-vital-box,
+.felvra-root-viewport[data-theme="light"] .ops-next-match-card,
+.felvra-root-viewport[data-theme="light"] .revenue-week-chip {
+  background: #FFFFFF !important;
+  border: 1px solid #DDE7DD !important;
+  box-shadow: 0 2px 12px rgba(40, 59, 50, 0.04) !important;
+  color: #283B32 !important;
+  backdrop-filter: none !important;
+}
+
+/* Text Hierarchy: Forest Ink #283B32 & Muted Olive #78877C */
+.felvra-root-viewport[data-theme="light"] h1,
+.felvra-root-viewport[data-theme="light"] h2,
+.felvra-root-viewport[data-theme="light"] h3,
+.felvra-root-viewport[data-theme="light"] h4,
+.felvra-root-viewport[data-theme="light"] strong,
+.felvra-root-viewport[data-theme="light"] .widget-stat-headline strong,
+.felvra-root-viewport[data-theme="light"] .court-name-title,
+.felvra-root-viewport[data-theme="light"] .spent-val,
+.felvra-root-viewport[data-theme="light"] .ops-hub-title,
+.felvra-root-viewport[data-theme="light"] .revenue-big-number,
+.felvra-root-viewport[data-theme="light"] .month-title,
+.felvra-root-viewport[data-theme="light"] .booking-customer-name,
+.felvra-root-viewport[data-theme="light"] .booking-total-price {
+  color: #283B32 !important;
+}
+
+.felvra-root-viewport[data-theme="light"] .widget-eyebrow,
+.felvra-root-viewport[data-theme="light"] .filter-title-label,
+.felvra-root-viewport[data-theme="light"] .ops-hub-subtitle,
+.felvra-root-viewport[data-theme="light"] .res-week-sub,
+.felvra-root-viewport[data-theme="light"] .court-rate-sub,
+.felvra-root-viewport[data-theme="light"] .booking-team-sub,
+.felvra-root-viewport[data-theme="light"] .ops-next-time,
+.felvra-root-viewport[data-theme="light"] .revenue-week-chip small,
+.felvra-root-viewport[data-theme="light"] .ops-vital-box small,
+.felvra-root-viewport[data-theme="light"] label,
+.felvra-root-viewport[data-theme="light"] p {
+  color: #78877C !important;
+}
+
+/* Primary Buttons: Deep Herb #355A48 -> Dark Leaf #294738 hover */
+.felvra-root-viewport[data-theme="light"] .create-turf-highlight-btn,
+.felvra-root-viewport[data-theme="light"] .primary-cta.mint-btn,
+.felvra-root-viewport[data-theme="light"] .mint-btn,
+.felvra-root-viewport[data-theme="light"] .ops-action-btn-pill.primary,
+.felvra-root-viewport[data-theme="light"] .slot-card-book-btn,
+.felvra-root-viewport[data-theme="light"] .matrix-date-btn.is-active-day,
+.felvra-root-viewport[data-theme="light"] .strip-date-card.active-date-card,
+.felvra-root-viewport[data-theme="light"] .timeline-mode-btn.active-mode,
+.felvra-root-viewport[data-theme="light"] .window-filter-btn.active,
+.felvra-root-viewport[data-theme="light"] .filter-capsule.capsule-active,
+.felvra-root-viewport[data-theme="light"] .directory-filter-chip.active,
+.felvra-root-viewport[data-theme="light"] .user-matrix-date-btn.is-active-day,
+.felvra-root-viewport[data-theme="light"] .photo-preset-chip.active-preset,
+.felvra-root-viewport[data-theme="light"] .liquid-auth-tab-btn.active-tab,
+.felvra-root-viewport[data-theme="light"] .amenity-chip-btn.active-chip,
+.felvra-root-viewport[data-theme="light"] .liquid-btn-primary {
+  background: #355A48 !important;
+  background-image: none !important;
+  border-color: #355A48 !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 3px 10px rgba(53, 90, 72, 0.18) !important;
+}
+
+.felvra-root-viewport[data-theme="light"] .create-turf-highlight-btn span,
+.felvra-root-viewport[data-theme="light"] .mint-btn span,
+.felvra-root-viewport[data-theme="light"] .slot-card-book-btn span,
+.felvra-root-viewport[data-theme="light"] .liquid-btn-primary span,
+.felvra-root-viewport[data-theme="light"] .strip-date-card.active-date-card strong,
+.felvra-root-viewport[data-theme="light"] .strip-date-card.active-date-card small {
+  color: #FFFFFF !important;
+}
+
+.felvra-root-viewport[data-theme="light"] .create-turf-highlight-btn:hover,
+.felvra-root-viewport[data-theme="light"] .primary-cta.mint-btn:hover,
+.felvra-root-viewport[data-theme="light"] .mint-btn:hover,
+.felvra-root-viewport[data-theme="light"] .ops-action-btn-pill.primary:hover,
+.felvra-root-viewport[data-theme="light"] .slot-card-book-btn:hover,
+.felvra-root-viewport[data-theme="light"] .matrix-date-btn.is-active-day:hover,
+.felvra-root-viewport[data-theme="light"] .liquid-btn-primary:hover {
+  background: #294738 !important;
+  background-image: none !important;
+  border-color: #294738 !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 5px 14px rgba(41, 71, 56, 0.25) !important;
+}
+
+.felvra-root-viewport[data-theme="light"] .ops-action-btn-pill,
+.felvra-root-viewport[data-theme="light"] .button.secondary.glass-btn,
+.felvra-root-viewport[data-theme="light"] .panel-btn-leave,
+.felvra-root-viewport[data-theme="light"] .panel-btn-reopen,
+.felvra-root-viewport[data-theme="light"] .month-nav-btn,
+.felvra-root-viewport[data-theme="light"] .strip-nav-btn,
+.felvra-root-viewport[data-theme="light"] .strip-date-card,
+.felvra-root-viewport[data-theme="light"] .timeline-mode-btn,
+.felvra-root-viewport[data-theme="light"] .window-filter-btn,
+.felvra-root-viewport[data-theme="light"] .filter-capsule,
+.felvra-root-viewport[data-theme="light"] .directory-filter-chip,
+.felvra-root-viewport[data-theme="light"] .slot-card-off-btn,
+.felvra-root-viewport[data-theme="light"] .slot-card-wa-btn,
+.felvra-root-viewport[data-theme="light"] .team-wa-btn,
+.felvra-root-viewport[data-theme="light"] .player-wa-action-btn,
+.felvra-root-viewport[data-theme="light"] .maps-cta-btn,
+.felvra-root-viewport[data-theme="light"] .liquid-btn-secondary {
+  background: #FFFFFF !important;
+  border: 1px solid #DDE7DD !important;
+  color: #283B32 !important;
+  box-shadow: none !important;
+}
+
+.felvra-root-viewport[data-theme="light"] .ops-action-btn-pill:hover,
+.felvra-root-viewport[data-theme="light"] .button.secondary.glass-btn:hover,
+.felvra-root-viewport[data-theme="light"] .topbar-theme-toggle:hover,
+.felvra-root-viewport[data-theme="light"] .topbar-bell-btn:hover,
+.felvra-root-viewport[data-theme="light"] .user-profile-pill:hover,
+.felvra-root-viewport[data-theme="light"] .strip-nav-btn:hover,
+.felvra-root-viewport[data-theme="light"] .window-filter-btn:hover,
+.felvra-root-viewport[data-theme="light"] .filter-capsule:hover,
+.felvra-root-viewport[data-theme="light"] .directory-filter-chip:hover,
+.felvra-root-viewport[data-theme="light"] .panel-btn-leave:hover,
+.felvra-root-viewport[data-theme="light"] .panel-btn-reopen:hover,
+.felvra-root-viewport[data-theme="light"] .slot-card-wa-btn:hover,
+.felvra-root-viewport[data-theme="light"] .team-wa-btn:hover,
+.felvra-root-viewport[data-theme="light"] .player-wa-action-btn:hover,
+.felvra-root-viewport[data-theme="light"] .liquid-btn-secondary:hover {
+  background: #EAF1E9 !important;
+  border-color: #355A48 !important;
+  color: #283B32 !important;
+}
+
+/* Avatar Circle & Notifications */
+.felvra-root-viewport[data-theme="light"] .avatar-letter,
+.felvra-root-viewport[data-theme="light"] .user-profile-pill .avatar-letter,
+.felvra-root-viewport[data-theme="light"] .profile-avatar-squircle {
+  background: #355A48 !important;
+  color: #FFFFFF !important;
+  border: 1px solid #294738 !important;
+}
+
+.felvra-root-viewport[data-theme="light"] .bell-cyan-dot,
+.felvra-root-viewport[data-theme="light"] .notification-unread-dot {
+  background: #F18C79 !important;
+  box-shadow: 0 0 0 2px #FFFFFF !important;
+}
+
+.felvra-root-viewport[data-theme="light"] .notif-count-badge {
+  background: #BFE5CC !important;
+  color: #283B32 !important;
+  border: 1px solid #DDE7DD !important;
+}
+
+.felvra-root-viewport[data-theme="light"] .notification-item.unread {
+  background: #F7F8F3 !important;
+  border-left: 3px solid #355A48 !important;
+}
+
+.felvra-root-viewport[data-theme="light"] .notif-view-all-btn,
+.felvra-root-viewport[data-theme="light"] .notif-clear-btn {
+  color: #355A48 !important;
+}
+
+/* View Banner & Section Eyebrows */
+.felvra-root-viewport[data-theme="light"] .view-subhead-banner,
+.felvra-root-viewport[data-theme="light"] .settings-section,
+.felvra-root-viewport[data-theme="light"] .court-spec-card,
+.felvra-root-viewport[data-theme="light"] .analytics-kpi-card,
+.felvra-root-viewport[data-theme="light"] .owner-booking-card,
+.felvra-root-viewport[data-theme="light"] .player-luxury-card,
+.felvra-root-viewport[data-theme="light"] .directory-toolbar,
+.felvra-root-viewport[data-theme="light"] .mobile-venue-revenue-card,
+.felvra-root-viewport[data-theme="light"] .mobile-rule-card,
+.felvra-root-viewport[data-theme="light"] .floating-court-preview-card,
+.felvra-root-viewport[data-theme="light"] .gauge-floating-card,
+.felvra-root-viewport[data-theme="light"] .dark-modal-card,
+.felvra-root-viewport[data-theme="light"] .liquid-modal-card {
+  background: #FFFFFF !important;
+  background-image: none !important;
+  border: 1px solid #DDE7DD !important;
+  box-shadow: 0 2px 12px rgba(40, 59, 50, 0.04) !important;
+  color: #283B32 !important;
+}
+
+.felvra-root-viewport[data-theme="light"] .badge-mint-sub,
+.felvra-root-viewport[data-theme="light"] .modal-mint-eyebrow,
+.felvra-root-viewport[data-theme="light"] .color-mint-accent,
+.felvra-root-viewport[data-theme="light"] [style*="color: #2ec4b6"],
+.felvra-root-viewport[data-theme="light"] [style*="color: rgb(46, 196, 182)"],
+.felvra-root-viewport[data-theme="light"] .rules-fallback-tag,
+.felvra-root-viewport[data-theme="light"] .player-card-history-link,
+.felvra-root-viewport[data-theme="light"] .team-history-datetime {
+  color: #355A48 !important;
+}
+
+.felvra-root-viewport[data-theme="light"] .analytics-sub-note,
+.felvra-root-viewport[data-theme="light"] .analytics-kpi-card .widget-eyebrow,
+.felvra-root-viewport[data-theme="light"] [style*="color: #5c7e73"],
+.felvra-root-viewport[data-theme="light"] [style*="color: #8ea89d"],
+.felvra-root-viewport[data-theme="light"] .court-spec-body .spec-desc,
+.felvra-root-viewport[data-theme="light"] .court-spec-body p,
+.felvra-root-viewport[data-theme="light"] .settings-section p,
+.felvra-root-viewport[data-theme="light"] .captain-sub,
+.felvra-root-viewport[data-theme="light"] .mobile-venue-matches {
+  color: #78877C !important;
+}
+
+.felvra-root-viewport[data-theme="light"] .analytics-kpi-val,
+.felvra-root-viewport[data-theme="light"] .spec-turf-name,
+.felvra-root-viewport[data-theme="light"] .rules-section-title,
+.felvra-root-viewport[data-theme="light"] .turfs-managed-title,
+.felvra-root-viewport[data-theme="light"] .player-identity-col h4,
+.felvra-root-viewport[data-theme="light"] .player-metric-box strong,
+.felvra-root-viewport[data-theme="light"] .team-stat-box strong,
+.felvra-root-viewport[data-theme="light"] .mobile-venue-title,
+.felvra-root-viewport[data-theme="light"] .mobile-venue-amount,
+.felvra-root-viewport[data-theme="light"] .gauge-ratio,
+.felvra-root-viewport[data-theme="light"] .stat-pill-box strong {
+  color: #283B32 !important;
+}
+
+.felvra-root-viewport[data-theme="light"] .analytics-kpi-footer {
+  border-top: 1px solid #DDE7DD !important;
+}
+
+/* Analytics Strategic Highlights:
+   1st Card = Sales (#F6D96B Citrus) | 2nd Card = Orders/Matches (#BFE5CC Mint) | 3rd Card = Active Turfs/Offers (#F18C79 Coral) */
+.felvra-root-viewport[data-theme="light"] .analytics-kpi-icon-squircle {
+  background: #EAF1E9 !important;
+  border: 1px solid #DDE7DD !important;
+  color: #283B32 !important;
+}
+
+.felvra-root-viewport[data-theme="light"] .analytics-kpi-triad .analytics-kpi-card:nth-child(1) .analytics-kpi-icon-squircle {
+  background: rgba(246, 217, 107, 0.35) !important;
+  border-color: #F6D96B !important;
+}
+
+.felvra-root-viewport[data-theme="light"] .analytics-kpi-triad .analytics-kpi-card:nth-child(2) .analytics-kpi-icon-squircle {
+  background: #BFE5CC !important;
+  border-color: #4E9A70 !important;
+}
+
+.felvra-root-viewport[data-theme="light"] .analytics-kpi-triad .analytics-kpi-card:nth-child(3) .analytics-kpi-icon-squircle {
+  background: rgba(241, 140, 121, 0.24) !important;
+  border-color: #F18C79 !important;
+}
+
+.felvra-root-viewport[data-theme="light"] .trend-mint-pill {
+  background: #EAF1E9 !important;
+  border: 1px solid #BFE5CC !important;
+  color: #355A48 !important;
+  font-weight: 750 !important;
+}
+
+.felvra-root-viewport[data-theme="light"] .analytics-kpi-triad .analytics-kpi-card:nth-child(1) .trend-mint-pill {
+  background: rgba(246, 217, 107, 0.30) !important;
+  border-color: #F6D96B !important;
+  color: #283B32 !important;
+}
+
+/* Tables: Pale Herb Header #EAF1E9 + Soft Sage Borders #DDE7DD */
+.felvra-root-viewport[data-theme="light"] .pricing-table th {
+  background: #EAF1E9 !important;
+  color: #283B32 !important;
+  border-bottom: 1.5px solid #DDE7DD !important;
+}
+
+.felvra-root-viewport[data-theme="light"] .pricing-table td,
+.felvra-root-viewport[data-theme="light"] .pricing-table td strong {
+  color: #283B32 !important;
+  border-bottom: 1px solid #DDE7DD !important;
+}
+
+.felvra-root-viewport[data-theme="light"] .court-num-tag,
+.felvra-root-viewport[data-theme="light"] .court-sport-tag,
+.felvra-root-viewport[data-theme="light"] .court-active-badge,
+.felvra-root-viewport[data-theme="light"] .spec-pills-row .spec-chip,
+.felvra-root-viewport[data-theme="light"] .mobile-venue-share-tag,
+.felvra-root-viewport[data-theme="light"] .stat-pill-box,
+.felvra-root-viewport[data-theme="light"] .player-metric-box,
+.felvra-root-viewport[data-theme="light"] .directory-search-wrapper,
+.felvra-root-viewport[data-theme="light"] .res-legend-pill {
+  background: #F7F8F3 !important;
+  border: 1px solid #DDE7DD !important;
+  color: #283B32 !important;
+}
+
+/* Strategic Highlights: Sales (Citrus #F6D96B), Orders (Mint #BFE5CC), Offers (Coral #F18C79) */
+.felvra-root-viewport[data-theme="light"] .revenue-confirmed-badge,
+.felvra-root-viewport[data-theme="light"] .revenue-week-chip.is-active-scrub {
+  background: rgba(246, 217, 107, 0.28) !important;
+  border: 1px solid #F6D96B !important;
+  color: #283B32 !important;
+}
+
+.felvra-root-viewport[data-theme="light"] .ops-hub-icon-squircle,
+.felvra-root-viewport[data-theme="light"] .stat-pill-box.highlight-pill,
+.felvra-root-viewport[data-theme="light"] .hourly-booking-pill.pill-mint {
+  background: #BFE5CC !important;
+  border: 1px solid #4E9A70 !important;
+  color: #283B32 !important;
+}
+
+.felvra-root-viewport[data-theme="light"] .matrix-date-btn.is-leave-day,
+.felvra-root-viewport[data-theme="light"] .ops-status-pill.status-leave,
+.felvra-root-viewport[data-theme="light"] .hourly-booking-pill.pill-coral {
+  background: rgba(241, 140, 121, 0.22) !important;
+  border: 1px solid #F18C79 !important;
+  color: #283B32 !important;
+}
+
+/* Calendar / Slots & Map Pins */
+.felvra-root-viewport[data-theme="light"] .hourly-turf-row {
+  background: #FFFFFF !important;
+  border: 1px solid #DDE7DD !important;
+}
+
+.felvra-root-viewport[data-theme="light"] .hourly-turf-row.active-turf-row {
+  border: 1.5px solid #355A48 !important;
+}
+
+.felvra-root-viewport[data-theme="light"] .hourly-open-slot {
+  background: #F7F8F3 !important;
+  border: 1px dashed #DDE7DD !important;
+  color: #78877C !important;
+}
+
+.felvra-root-viewport[data-theme="light"] .hourly-open-slot:hover {
+  background: #EAF1E9 !important;
+  border-color: #355A48 !important;
+  color: #355A48 !important;
+}
+
+.felvra-root-viewport[data-theme="light"] .map-pin-badge.pin-active-cyan {
+  background: #355A48 !important;
+  border-color: #FFFFFF !important;
+  color: #FFFFFF !important;
+}
+
+.felvra-root-viewport[data-theme="light"] .map-pin-badge.pin-booked {
+  background: #FFFFFF !important;
+  border-color: #DDE7DD !important;
+  color: #283B32 !important;
+}
+
+/* Strategic Status Colours: Success #4E9A70 | Pending #E5B94F | Cancelled #D96E68 | Processing #829BC8 */
+.felvra-root-viewport[data-theme="light"] .status-confirmed,
+.felvra-root-viewport[data-theme="light"] .ops-status-pill.status-open,
+.felvra-root-viewport[data-theme="light"] .legend-dot-mint {
+  background: rgba(78, 154, 112, 0.14) !important;
+  border: 1px solid #4E9A70 !important;
+  color: #4E9A70 !important;
+}
+
+.felvra-root-viewport[data-theme="light"] .status-pending {
+  background: rgba(229, 185, 79, 0.18) !important;
+  border: 1px solid #E5B94F !important;
+  color: #8F6B13 !important;
+}
+
+.felvra-root-viewport[data-theme="light"] .status-cancelled,
+.felvra-root-viewport[data-theme="light"] .ops-status-pill.status-closed,
+.felvra-root-viewport[data-theme="light"] .rule-delete-btn {
+  background: rgba(217, 110, 104, 0.14) !important;
+  border: 1px solid #D96E68 !important;
+  color: #D96E68 !important;
+}
+
+.felvra-root-viewport[data-theme="light"] .status-processing {
+  background: rgba(130, 155, 200, 0.16) !important;
+  border: 1px solid #829BC8 !important;
+  color: #3D5B94 !important;
+}
+
+.felvra-root-viewport[data-theme="light"] .court-spec-card.spec-card-highlight {
+  border: 1.5px solid #355A48 !important;
+  box-shadow: 0 4px 16px rgba(53, 90, 72, 0.12) !important;
+}
+
+.felvra-root-viewport[data-theme="light"] .booking-datetime-tag,
+.felvra-root-viewport[data-theme="light"] .booking-id-tag {
+  color: #355A48 !important;
+}
+
+.felvra-root-viewport[data-theme="light"] .walkin-quote-box,
+.felvra-root-viewport[data-theme="light"] .felvra-input-field,
+.felvra-root-viewport[data-theme="light"] .liquid-input-field,
+.felvra-root-viewport[data-theme="light"] .liquid-stat-card {
+  background: #F7F8F3 !important;
+  border: 1px solid #DDE7DD !important;
+  color: #283B32 !important;
+}
+
+.felvra-root-viewport[data-theme="light"] .walkin-quote-price {
+  color: #355A48 !important;
+}
+
+/* High-specificity nested light-mode overrides to neutralize earlier teal defaults */
+.felvra-root-viewport[data-theme="light"] .revenue-week-chip.is-active-scrub strong,
+.felvra-root-viewport[data-theme="light"] .stat-pill-box.highlight-pill strong,
+.felvra-root-viewport[data-theme="light"] .player-metric-box.highlight-metric strong,
+.felvra-root-viewport[data-theme="light"] .ops-vital-box strong,
+.felvra-root-viewport[data-theme="light"] .ops-next-title,
+.felvra-root-viewport[data-theme="light"] .court-spec-body h4,
+.felvra-root-viewport[data-theme="light"] .strip-date-card strong,
+.felvra-root-viewport[data-theme="light"] .floating-court-preview-card h3 {
+  color: #283B32 !important;
+}
+
+.felvra-root-viewport[data-theme="light"] .strip-date-card small,
+.felvra-root-viewport[data-theme="light"] .floating-court-preview-card p,
+.felvra-root-viewport[data-theme="light"] .gauge-event-tag,
+.felvra-root-viewport[data-theme="light"] .gauge-sub-notice,
+.felvra-root-viewport[data-theme="light"] .stat-pill-box small,
+.felvra-root-viewport[data-theme="light"] .stat-pill-box.highlight-pill small,
+.felvra-root-viewport[data-theme="light"] .player-metric-box small,
+.felvra-root-viewport[data-theme="light"] .team-stat-box small,
+.felvra-root-viewport[data-theme="light"] .team-captain-sub {
+  color: #78877C !important;
+}
+
+.felvra-root-viewport[data-theme="light"] .ops-next-label,
+.felvra-root-viewport[data-theme="light"] .grounds-top-pill,
+.felvra-root-viewport[data-theme="light"] .team-badge-pill,
+.felvra-root-viewport[data-theme="light"] .team-avatar-squircle {
+  background: #EAF1E9 !important;
+  border-color: #DDE7DD !important;
+  color: #355A48 !important;
+}
+
+.felvra-root-viewport[data-theme="light"] .team-badge-pill.vip {
+  background: rgba(246, 217, 107, 0.30) !important;
+  border-color: #F6D96B !important;
+  color: #283B32 !important;
+}
+
+.felvra-root-viewport[data-theme="light"] .chart-grid-line {
+  stroke: #DDE7DD !important;
+}
+
+.felvra-root-viewport[data-theme="light"] .chart-tooltip-group rect {
+  fill: #FFFFFF !important;
+  stroke: #DDE7DD !important;
+}
+
+.felvra-root-viewport[data-theme="light"] .chart-tooltip-group text:first-of-type {
+  fill: #78877C !important;
+}
+
+.felvra-root-viewport[data-theme="light"] .chart-tooltip-group text:last-of-type {
+  fill: #355A48 !important;
+}
+
+.felvra-root-viewport[data-theme="light"] .revenue-week-chip:hover,
+.felvra-root-viewport[data-theme="light"] .matrix-date-btn:hover {
+  border-color: #355A48 !important;
+  background: #EAF1E9 !important;
+  color: #283B32 !important;
+}
+
+.felvra-root-viewport[data-theme="light"] .liquid-auth-tab-btn,
+.felvra-root-viewport[data-theme="light"] .amenity-chip-btn,
+.felvra-root-viewport[data-theme="light"] .photo-preset-chip {
+  background: #F7F8F3 !important;
+  border: 1px solid #DDE7DD !important;
+  color: #283B32 !important;
+}
+
+.felvra-root-viewport[data-theme="light"] .modal-dynamic-badge,
+.felvra-root-viewport[data-theme="light"] .live-preview-box-badge,
+.felvra-root-viewport[data-theme="light"] .preview-sport-pill,
+.felvra-root-viewport[data-theme="light"] .preview-rate-badge,
+.felvra-root-viewport[data-theme="light"] .amenities-badge-count {
+  background: #EAF1E9 !important;
+  border: 1px solid #BFE5CC !important;
+  color: #355A48 !important;
+}

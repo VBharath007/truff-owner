@@ -250,35 +250,39 @@ const availableAmenities = [
 
 const dashboardStyles = `
 .gd-app {
-  /* LIGHT THEME (Default): Frosted pearl glass, crisp dark forest ink, emerald glow */
-  --gd-surface: #edf3f0;
-  --gd-ink: #0c1f17;
-  --gd-muted: #3a5347;
-  --gd-line: rgba(16, 185, 129, 0.18);
-  --gd-grid: rgba(16, 185, 129, 0.12);
-  --gd-rim: rgba(255, 255, 255, 0.88);
+  /* LIGHT THEME (Default): Warm Cloud, Pale Herb Sidebar, Deep Herb Primary, White Cards */
+  --gd-surface: #F7F8F3;
+  --gd-ink: #283B32;
+  --gd-muted: #78877C;
+  --gd-line: #DDE7DD;
+  --gd-grid: rgba(53, 90, 72, 0.10);
+  --gd-rim: #DDE7DD;
   --gd-edge-light: rgba(255, 255, 255, 0.95);
-  --gd-edge-shade: rgba(14, 46, 33, 0.14);
-  --gd-gloss: rgba(255, 255, 255, 0.65);
-  --gd-frame: rgba(240, 248, 244, 0.55);
-  --gd-rail: rgba(255, 255, 255, 0.72);
-  --gd-card: rgba(255, 255, 255, 0.64);
-  --gd-card-light: rgba(255, 255, 255, 0.82);
-  --gd-raised: rgba(255, 255, 255, 0.92);
-  --gd-inner: rgba(235, 245, 240, 0.65);
-  --gd-track: rgba(16, 185, 129, 0.14);
-  --gd-primary: #059669;
-  --gd-primary-ink: #ffffff;
-  --gd-pick: #ffffff;
-  --gd-pick-ink: #064e3b;
-  --gd-coral: #e11d48;
-  --gd-teal: #0d9488;
-  --gd-emerald: #059669;
-  --gd-amber: #d97706;
-  --gd-graph-ink: #1f3b2f;
-  --gd-focus: #059669;
-  --gd-shadow: rgba(8, 38, 26, 0.09);
-  --gd-backdrop-overlay: linear-gradient(135deg, rgba(255, 255, 255, 0.45) 0%, rgba(230, 244, 238, 0.65) 100%);
+  --gd-edge-shade: rgba(40, 59, 50, 0.08);
+  --gd-gloss: rgba(255, 255, 255, 0.72);
+  --gd-frame: #F7F8F3;
+  --gd-rail: #EAF1E9;
+  --gd-card: #FFFFFF;
+  --gd-card-light: #FFFFFF;
+  --gd-raised: #FFFFFF;
+  --gd-inner: #F7F8F3;
+  --gd-track: rgba(53, 90, 72, 0.12);
+  --gd-primary: #355A48;
+  --gd-primary-hover: #294738;
+  --gd-primary-ink: #FFFFFF;
+  --gd-pick: #355A48;
+  --gd-pick-ink: #FFFFFF;
+  --gd-coral: #D96E68;
+  --gd-offers: #F18C79;
+  --gd-sales: #F6D96B;
+  --gd-orders: #BFE5CC;
+  --gd-teal: #829BC8;
+  --gd-emerald: #4E9A70;
+  --gd-amber: #E5B94F;
+  --gd-graph-ink: #283B32;
+  --gd-focus: #355A48;
+  --gd-shadow: rgba(40, 59, 50, 0.06);
+  --gd-backdrop-overlay: linear-gradient(180deg, rgba(247, 248, 243, 0.96) 0%, rgba(247, 248, 243, 0.98) 100%);
 
   inline-size: 100%;
   min-inline-size: 0;
@@ -618,7 +622,7 @@ const dashboardStyles = `
   color: var(--gd-primary-ink);
   box-shadow: 0 2px 10px rgba(16, 185, 129, 0.35);
 }
-.gd-primary:hover { filter: brightness(1.12); transform: translateY(-1px); }
+.gd-primary:hover { background: var(--gd-primary-hover, #294738); transform: translateY(-1px); }
 .gd-secondary {
   background: var(--gd-raised);
   border: 1px solid var(--gd-rim);
@@ -889,10 +893,10 @@ const dashboardStyles = `
   font-size: 10.5px;
   font-weight: 800;
 }
-.gd-status-pill.confirmed { background: rgba(16, 185, 129, 0.16); color: var(--gd-emerald); }
-.gd-status-pill.walk-in { background: rgba(13, 148, 136, 0.16); color: var(--gd-teal); }
-.gd-status-pill.pending { background: rgba(217, 119, 6, 0.16); color: var(--gd-amber); }
-.gd-status-pill.cancelled { background: rgba(225, 29, 72, 0.16); color: var(--gd-coral); }
+.gd-status-pill.confirmed { background: rgba(78, 154, 112, 0.14); color: #4E9A70; }
+.gd-status-pill.walk-in { background: rgba(130, 155, 200, 0.18); color: #4C6696; }
+.gd-status-pill.pending { background: rgba(229, 185, 79, 0.18); color: #9C7618; }
+.gd-status-pill.cancelled { background: rgba(217, 110, 104, 0.16); color: #D96E68; }
 
 /* Navigation Dock */
 .gd-dock {

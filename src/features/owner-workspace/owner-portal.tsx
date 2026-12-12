@@ -135,7 +135,7 @@ export function OwnerPortalDashboard({
           initialTab === 'arenas' ? 'turfs' : initialTab;
 
   const [portalViewMode, setPortalViewMode] = useState<'liquid-glass' | 'classic'>('liquid-glass');
-  const [theme, setTheme] = useState<'dark' | 'light'>('dark');
+  const [theme, setTheme] = useState<'dark' | 'light'>('light');
 
   useEffect(() => {
     try {
@@ -151,6 +151,13 @@ export function OwnerPortalDashboard({
       localStorage.setItem('turf_portal_theme', nextTheme);
     } catch {}
   }
+
+  const isLight = theme === 'light';
+  const accentHex = isLight ? '#355A48' : '#2ec4b6';
+  const coralHex = isLight ? '#F18C79' : '#e07a5f';
+  const mutedHex = isLight ? '#78877C' : '#8ea89d';
+  const softInkHex = isLight ? '#283B32' : '#ffffff';
+  const successHex = isLight ? '#4E9A70' : '#38d9a9';
 
   // Owner Authentication State
   const [authModalOpen, setAuthModalOpen] = useState(false);
@@ -1742,7 +1749,7 @@ export function OwnerPortalDashboard({
                         Mark all as read
                       </button>
                     ) : (
-                      <span style={{ fontSize: '11px', color: '#5c7e73' }}>All caught up ✓</span>
+                      <span style={{ fontSize: '11px', color: mutedHex }}>All caught up ✓</span>
                     )}
                   </div>
 
@@ -1822,7 +1829,7 @@ export function OwnerPortalDashboard({
               ========================================================================== */}
           <div className="turf-selector-bar">
             <div className="turf-tabs-cluster">
-              <span style={{ fontSize: '11px', fontWeight: 800, color: '#5c7e73', letterSpacing: '1px' }}>
+              <span style={{ fontSize: '11px', fontWeight: 800, color: mutedHex, letterSpacing: '1px' }}>
                 ACTIVE TURF:
               </span>
               {(dbState?.turfs || [activeTurf]).map(t => (
@@ -1851,7 +1858,7 @@ export function OwnerPortalDashboard({
                 target="_blank"
                 rel="noopener noreferrer"
                 className="button secondary glass-btn"
-                style={{ color: '#2ec4b6' }}
+                style={{ color: accentHex }}
               >
                 📍 Google Maps ↗
               </a>
@@ -1903,8 +1910,8 @@ export function OwnerPortalDashboard({
                     <div
                       className="gauge-circle-ring"
                       style={{
-                        borderColor: todayOccupancy.pct >= 80 ? '#e07a5f' : '#2ec4b6',
-                        boxShadow: todayOccupancy.pct >= 80 ? '0 0 18px rgba(224, 122, 95, 0.45)' : '0 0 18px rgba(46, 196, 182, 0.45)'
+                        borderColor: todayOccupancy.pct >= 80 ? coralHex : accentHex,
+                        boxShadow: todayOccupancy.pct >= 80 ? '0 0 18px rgba(241, 140, 121, 0.35)' : isLight ? '0 4px 12px rgba(53, 90, 72, 0.16)' : '0 0 18px rgba(46, 196, 182, 0.45)'
                       }}
                     >
                       <span className="gauge-ratio">{todayOccupancy.bookedHours}/{todayOccupancy.totalOperatingHours}h</span>
@@ -1943,7 +1950,7 @@ export function OwnerPortalDashboard({
                     y1="200"
                     x2={`${activePin.xPercent}%`}
                     y2={`${activePin.yPercent}%`}
-                    stroke="#2ec4b6"
+                    stroke={accentHex}
                     strokeWidth="2"
                     strokeDasharray="5 5"
                     opacity="0.8"
@@ -2549,10 +2556,10 @@ export function OwnerPortalDashboard({
                     </div>
 
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '6px' }}>
-                      <span style={{ fontSize: '11px', color: '#2ec4b6', fontWeight: 700 }}>
+                      <span style={{ fontSize: '11px', color: accentHex, fontWeight: 700 }}>
                         📅 Selected: {selectedDateStr}
                       </span>
-                      <span style={{ fontSize: '10.5px', color: '#8ea89d' }}>
+                      <span style={{ fontSize: '10.5px', color: mutedHex }}>
                         {isSelectedDateLeave ? '🏖️ Leave Active' : `${activeTurfSelectedBookings.length} Bookings`}
                       </span>
                     </div>
@@ -2588,8 +2595,8 @@ export function OwnerPortalDashboard({
                     >
                       <defs>
                         <linearGradient id="mintDynamicGrad" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stopColor="#2ec4b6" stopOpacity="0.45" />
-                          <stop offset="100%" stopColor="#2ec4b6" stopOpacity="0.0" />
+                          <stop offset="0%" stopColor={accentHex} stopOpacity={isLight ? '0.26' : '0.45'} />
+                          <stop offset="100%" stopColor={accentHex} stopOpacity="0.0" />
                         </linearGradient>
                       </defs>
 
@@ -2605,7 +2612,7 @@ export function OwnerPortalDashboard({
                       <path
                         d={revenueWidgetData.curvePath}
                         fill="none"
-                        stroke="#2ec4b6"
+                        stroke={accentHex}
                         strokeWidth="3"
                         strokeLinecap="round"
                       />
@@ -2616,7 +2623,7 @@ export function OwnerPortalDashboard({
                         y1={activeScrubPoint.y}
                         x2={activeScrubPoint.x}
                         y2="115"
-                        stroke="#2ec4b6"
+                        stroke={accentHex}
                         strokeWidth="1.5"
                         strokeDasharray="3 3"
                         opacity={0.85}
@@ -2627,8 +2634,8 @@ export function OwnerPortalDashboard({
                         cx={activeScrubPoint.x}
                         cy={activeScrubPoint.y}
                         r="11"
-                        fill="rgba(46, 196, 182, 0.25)"
-                        stroke="#2ec4b6"
+                        fill={isLight ? 'rgba(53, 90, 72, 0.16)' : 'rgba(46, 196, 182, 0.25)'}
+                        stroke={accentHex}
                         strokeWidth="1.5"
                         className="scrub-handle-glow"
                         style={{ cursor: isChartScrubbing ? 'grabbing' : 'grab' }}
@@ -2637,8 +2644,8 @@ export function OwnerPortalDashboard({
                         cx={activeScrubPoint.x}
                         cy={activeScrubPoint.y}
                         r="5.5"
-                        fill="#2ec4b6"
-                        stroke="#061412"
+                        fill={accentHex}
+                        stroke={isLight ? '#FFFFFF' : '#061412'}
                         strokeWidth="2.5"
                       />
                       <circle
@@ -2663,15 +2670,15 @@ export function OwnerPortalDashboard({
                               width={ttW}
                               height={ttH}
                               rx={8}
-                              fill="rgba(5, 18, 15, 0.95)"
-                              stroke="#2ec4b6"
+                              fill={isLight ? '#FFFFFF' : 'rgba(5, 18, 15, 0.95)'}
+                              stroke={isLight ? '#DDE7DD' : '#2ec4b6'}
                               strokeWidth={1.2}
                             />
                             <text
                               x={ttX + ttW / 2}
                               y={ttY + 11.5}
                               textAnchor="middle"
-                              fill="#8ea89d"
+                              fill={mutedHex}
                               fontSize="8"
                               fontWeight="700"
                               letterSpacing="0.4"
@@ -2682,7 +2689,7 @@ export function OwnerPortalDashboard({
                               x={ttX + ttW / 2}
                               y={ttY + 23.5}
                               textAnchor="middle"
-                              fill="#2ec4b6"
+                              fill={accentHex}
                               fontSize="11"
                               fontWeight="900"
                             >
@@ -2938,11 +2945,11 @@ export function OwnerPortalDashboard({
                     <div style={{ display: 'flex', gap: '10px' }}>
                       <span className="stat-pill-box" style={{ padding: '8px 16px' }}>
                         <small>TOTAL TEAMS</small>
-                        <strong style={{ color: '#2ec4b6' }}>{dynamicPlayers.length} Active</strong>
+                        <strong style={{ color: accentHex }}>{dynamicPlayers.length} Active</strong>
                       </span>
                       <span className="stat-pill-box" style={{ padding: '8px 16px' }}>
                         <small>VIP CAPTAINS</small>
-                        <strong style={{ color: '#e07a5f' }}>
+                        <strong style={{ color: coralHex }}>
                           {dynamicPlayers.filter(p => p.tier.includes('VIP') || p.tier.includes('PRO')).length} Verified
                         </strong>
                       </span>
@@ -2962,7 +2969,7 @@ export function OwnerPortalDashboard({
               {/* Dynamic Toolbar: Search & Filters */}
               <div className="directory-toolbar">
                 <div className="directory-search-wrapper">
-                  <span style={{ color: '#2ec4b6' }}>🔍</span>
+                  <span style={{ color: accentHex }}>🔍</span>
                   <input
                     type="text"
                     placeholder="Search by team, captain name, or phone..."
@@ -3141,7 +3148,7 @@ export function OwnerPortalDashboard({
                     <h3 style={{ margin: 0, fontSize: '18px' }} className="rules-section-title">
                       Configured Pricing Rules for {activeTurf.name}
                     </h3>
-                    <span style={{ fontSize: '11.5px', color: isShuttleCourtTurf(activeTurf) ? '#38d9a9' : '#8ea89d', fontWeight: 600 }}>
+                    <span style={{ fontSize: '11.5px', color: isShuttleCourtTurf(activeTurf) ? successHex : mutedHex, fontWeight: 600 }}>
                       {isShuttleCourtTurf(activeTurf)
                         ? '🏸 Shuttle Court: Member-based pricing active (e.g. 2 players = ₹300, 5 players = ₹400)'
                         : '⚽ Standard Turf: Priced per court hour (member rules apply to Shuttle courts only)'}
@@ -3175,7 +3182,7 @@ export function OwnerPortalDashboard({
                           <tr key={r.id}>
                             <td><strong>{r.durationHours} Hour{r.durationHours > 1 ? 's' : ''}</strong></td>
                             <td><strong>{r.membersCount} Members</strong></td>
-                            <td style={{ color: '#2ec4b6', fontSize: '15px', fontWeight: 800 }}>₹{r.priceRupees}</td>
+                            <td style={{ color: accentHex, fontSize: '15px', fontWeight: 800 }}>₹{r.priceRupees}</td>
                             <td>
                               <button
                                 type="button"
@@ -3369,13 +3376,13 @@ export function OwnerPortalDashboard({
                             <td><strong>{getSportIcon(t.sport)} {t.name}</strong></td>
                             <td><span className="court-num-tag">{t.sport}</span></td>
                             <td><strong>{turfBookings.length} Matches</strong></td>
-                            <td style={{ color: '#086b5f', fontSize: '15px', fontWeight: 800 }}>
+                            <td style={{ color: accentHex, fontSize: '15px', fontWeight: 800 }}>
                               ₹{turfRevenue.toLocaleString('en-IN')}
                             </td>
                             <td>
                               <div className="turf-actions-cluster" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                <div style={{ flex: 1, height: '6px', background: 'rgba(13, 148, 136, 0.15)', borderRadius: '999px', overflow: 'hidden', minWidth: '60px' }}>
-                                  <div style={{ width: `${Math.max(5, sharePct)}%`, height: '100%', background: 'linear-gradient(90deg, #0d9488, #2ec4b6)', borderRadius: '999px' }} />
+                                <div style={{ flex: 1, height: '6px', background: isLight ? '#EAF1E9' : 'rgba(13, 148, 136, 0.15)', borderRadius: '999px', overflow: 'hidden', minWidth: '60px' }}>
+                                  <div style={{ width: `${Math.max(5, sharePct)}%`, height: '100%', background: isLight ? `linear-gradient(90deg, ${accentHex}, ${successHex})` : 'linear-gradient(90deg, #0d9488, #2ec4b6)', borderRadius: '999px' }} />
                                 </div>
                                 <span style={{ fontSize: '12px', fontWeight: 700, minWidth: '32px' }}>{sharePct}%</span>
                               </div>
@@ -3519,7 +3526,7 @@ export function OwnerPortalDashboard({
                 <button type="button" className="button secondary glass-btn" onClick={() => setLeaveModalOpen(false)}>
                   Cancel
                 </button>
-                <button type="submit" className="button primary-cta mint-btn" style={{ background: '#e07a5f', color: '#fff' }}>
+                <button type="submit" className="button primary-cta mint-btn" style={{ background: coralHex, borderColor: coralHex, color: '#fff' }}>
                   🏖️ Confirm &amp; Mark Leave
                 </button>
               </div>
@@ -3547,7 +3554,7 @@ export function OwnerPortalDashboard({
                   <select
                     value={ruleDuration}
                     onChange={(e) => setRuleDuration(Number(e.target.value))}
-                    style={{ padding: '10px', borderRadius: '8px', background: '#09241f', color: '#fff', border: '1px solid #2ec4b6' }}
+                    style={{ padding: '10px', borderRadius: '8px', background: isLight ? '#FFFFFF' : '#09241f', color: softInkHex, border: `1px solid ${isLight ? '#DDE7DD' : '#2ec4b6'}` }}
                   >
                     <option value={1}>1 Hour</option>
                     <option value={2}>2 Hours</option>
@@ -3811,7 +3818,7 @@ export function OwnerPortalDashboard({
 
             <form onSubmit={handleCreateWalkinBooking} className="dark-modal-body">
               <div className="dark-modal-fields">
-                <p style={{ fontSize: '13px', color: '#2ec4b6' }}>
+                <p style={{ fontSize: '13px', color: accentHex }}>
                   Date: <strong>{selectedDateStr}</strong>
                 </p>
 
@@ -3977,7 +3984,7 @@ export function OwnerPortalDashboard({
                     <select
                       value={newTeamSport}
                       onChange={(e) => setNewTeamSport(e.target.value)}
-                      style={{ padding: '10px', borderRadius: '8px', background: '#09241f', color: '#fff', border: '1px solid #2ec4b6', width: '100%' }}
+                      style={{ padding: '10px', borderRadius: '8px', background: isLight ? '#FFFFFF' : '#09241f', color: softInkHex, border: `1px solid ${isLight ? '#DDE7DD' : '#2ec4b6'}`, width: '100%' }}
                     >
                       <option value="Football">⚽ Football</option>
                       <option value="Cricket">🏏 Cricket</option>
@@ -4047,7 +4054,7 @@ export function OwnerPortalDashboard({
                 </div>
                 <div className="player-metric-box">
                   <small>LOYALTY TIER</small>
-                  <strong style={{ color: selectedTeamHistory.tier.includes('VIP') ? '#2ec4b6' : selectedTeamHistory.tier.includes('PRO') ? '#f4a261' : '#ffffff' }}>
+                  <strong style={{ color: selectedTeamHistory.tier.includes('VIP') ? accentHex : selectedTeamHistory.tier.includes('PRO') ? (isLight ? '#E5B94F' : '#f4a261') : softInkHex }}>
                     {selectedTeamHistory.tier}
                   </strong>
                 </div>
@@ -4081,7 +4088,7 @@ export function OwnerPortalDashboard({
               </div>
 
               {/* Match History List */}
-              <h4 style={{ fontSize: '14px', color: '#2ec4b6', margin: '0 0 10px 0', textTransform: 'uppercase', letterSpacing: '0.8px' }}>
+              <h4 style={{ fontSize: '14px', color: accentHex, margin: '0 0 10px 0', textTransform: 'uppercase', letterSpacing: '0.8px' }}>
                 Confirmed Match Records ({selectedTeamHistory.bookings.length})
               </h4>
 
@@ -4102,7 +4109,7 @@ export function OwnerPortalDashboard({
                         </span>
                       </div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                        <span style={{ fontWeight: 800, color: '#2ec4b6', fontSize: '13.5px' }}>
+                        <span style={{ fontWeight: 800, color: accentHex, fontSize: '13.5px' }}>
                           ₹{b.totalPriceRupees}
                         </span>
                         <span className="booking-status-chip status-confirmed" style={{ fontSize: '10px', padding: '2px 8px' }}>
@@ -4120,7 +4127,7 @@ export function OwnerPortalDashboard({
                   <button
                     type="button"
                     onClick={() => handleDeleteTeam(selectedTeamHistory.id)}
-                    style={{ background: 'transparent', border: 'none', color: '#e07a5f', fontSize: '12px', cursor: 'pointer' }}
+                    style={{ background: 'transparent', border: 'none', color: coralHex, fontSize: '12px', cursor: 'pointer' }}
                   >
                     🗑️ Remove Team from Directory
                   </button>
@@ -4832,7 +4839,7 @@ export function OwnerPortalDashboard({
                   </div>
                   <div className="liquid-stat-card highlight-card">
                     <small>PORTAL STATUS</small>
-                    <strong style={{ color: '#2ec4b6' }}>🟢 Live 24/7</strong>
+                    <strong style={{ color: successHex }}>🟢 Live 24/7</strong>
                   </div>
                   <div className="liquid-stat-card">
                     <small>CUSTOMER RATING</small>
