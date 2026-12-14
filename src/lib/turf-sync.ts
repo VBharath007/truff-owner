@@ -239,7 +239,7 @@ export function isPastDate(year: number, monthIndex: number, dayNumber: number, 
 // Calculate dynamic price based on configured rules or base rate
 export function isShuttleCourtTurf(turf: Pick<Turf, 'sport' | 'name'>): boolean {
   const s = `${turf.sport || ''} ${turf.name || ''}`.toLowerCase();
-  return s.includes('badminton') || s.includes('shuttle');
+  return s.includes('badminton') || s.includes('shuttle') || s.includes('settel');
 }
 
 function resolveShuttleMemberPriceForRules(

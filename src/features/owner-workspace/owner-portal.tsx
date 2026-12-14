@@ -422,14 +422,19 @@ export function OwnerPortalDashboard({
         responseTime: newTurfManagerResponse.trim() || 'Replies within 4 mins',
         phone: newTurfManagerPhone.trim() || '+91 98421 23456',
       },
-      pricingRules: [
-        {
-          id: `rule-${Date.now()}-1`,
-          durationHours: 1,
-          membersCount: 4,
-          priceRupees: newTurfRate,
-        },
-      ],
+      pricingRules:
+        newTurfSport === 'Badminton' ||
+        newTurfName.toLowerCase().includes('shuttle') ||
+        newTurfName.toLowerCase().includes('settel')
+          ? [
+              {
+                id: `rule-${Date.now()}-1`,
+                durationHours: 1,
+                membersCount: 4,
+                priceRupees: newTurfRate,
+              },
+            ]
+          : [],
     };
 
     setDbState(prev => {
@@ -3190,13 +3195,15 @@ export function OwnerPortalDashboard({
                 </div>
 
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                  <button
-                    type="button"
-                    className="button primary-cta mint-btn"
-                    onClick={() => setPricingModalOpen(true)}
-                  >
-                    + Add Pricing Rule
-                  </button>
+                  {isShuttleCourtTurf(activeTurf) && (
+                    <button
+                      type="button"
+                      className="button primary-cta mint-btn"
+                      onClick={() => setPricingModalOpen(true)}
+                    >
+                      + Add Pricing Rule
+                    </button>
+                  )}
                   <button
                     type="button"
                     className="button secondary glass-btn"
@@ -3207,7 +3214,8 @@ export function OwnerPortalDashboard({
                 </div>
               </div>
 
-              {/* Pricing Rules Table */}
+              {/* Pricing Rules Table (Shuttle / Badminton ONLY) vs Per-Hour Rate Info */}
+              {isShuttleCourtTurf(activeTurf) ? (
               <div className="pricing-matrix-card">
                 <div className="pricing-matrix-header">
                   <div>
@@ -3293,6 +3301,23 @@ export function OwnerPortalDashboard({
                   )}
                 </div>
               </div>
+              ) : (
+                <div className="pricing-matrix-card">
+                  <div className="pricing-matrix-header">
+                    <div>
+                      <h3 style={{ margin: 0, fontSize: '18px' }} className="rules-section-title">
+                        Per-Hour Court Rate for {activeTurf.name} ({activeTurf.sport})
+                      </h3>
+                      <span style={{ fontSize: '12px', color: mutedHex, fontWeight: 600 }}>
+                        Cricket &amp; Football venues charge strictly per hour (₹{activeTurf.defaultHourlyRate}/hr). Per-person rates apply only to Shuttle / Badminton courts.
+                      </span>
+                    </div>
+                    <span style={{ fontSize: '13px', fontWeight: 800, color: accentHex }} className="rules-fallback-tag">
+                      ₹{activeTurf.defaultHourlyRate}/hour
+                    </span>
+                  </div>
+                </div>
+              )}
 
               {/* All Turfs Specs Grid */}
               <div style={{ marginTop: '30px' }}>
@@ -3945,17 +3970,19 @@ export function OwnerPortalDashboard({
                       <option value={3}>3 Hours</option>
                     </select>
                   </div>
-                  <div className="modal-field">
-                    <label>{isShuttleCourtTurf(activeTurf) ? 'Shuttle Players (Member Pricing)' : 'Members'}</label>
-                    <input
-                      type="number"
-                      min="1"
-                      max="25"
-                      value={walkinMembers}
-                      onChange={(e) => setWalkinMembers(Number(e.target.value))}
-                      required
-                    />
-                  </div>
+                  {isShuttleCourtTurf(activeTurf) && (
+                    <div className="modal-field">
+                      <label>Shuttle Players (Person Rate)</label>
+                      <input
+                        type="number"
+                        min="1"
+                        max="25"
+                        value={walkinMembers}
+                        onChange={(e) => setWalkinMembers(Number(e.target.value))}
+                        required
+                      />
+                    </div>
+                  )}
                 </div>
 
                 {(() => {
