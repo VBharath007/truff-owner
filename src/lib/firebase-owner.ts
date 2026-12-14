@@ -91,6 +91,8 @@ function parseTurfDoc(raw: Record<string, any>, docId: string): Turf {
     slug: String(base.slug || base.id || docId),
     name: String(base.name || 'Turf Venue'),
     sport: String(base.sport || 'Football'),
+    ...(base.ownerId ? { ownerId: String(base.ownerId) } : {}),
+    ...(base.ownerEmail ? { ownerEmail: String(base.ownerEmail) } : {}),
     subtitle: base.subtitle,
     badge: base.badge,
     surfaceTag: base.surfaceTag,
@@ -129,6 +131,8 @@ function parseTurfDoc(raw: Record<string, any>, docId: string): Turf {
 function turfToFirestoreDoc(turf: Turf) {
   return {
     ...turf,
+    ...(turf.ownerId ? { ownerId: turf.ownerId } : {}),
+    ...(turf.ownerEmail ? { ownerEmail: turf.ownerEmail } : {}),
     area: turf.location?.area || '',
     city: turf.location?.city || '',
     address: turf.location?.address || '',
@@ -259,9 +263,22 @@ function mirrorLocalApi(action: string, payload: unknown) {
   }).catch(() => {});
 }
 
-export async function fetchRailwayOwnerState(): Promise<TurfDatabaseState | null> {
+export async function fetchRailwayOwnerState(ownerFilter?: {
+  ownerId?: string;
+  ownerEmail?: string;
+}): Promise<TurfDatabaseState | null> {
   try {
-    const res = await fetch(RAILWAY_TURF_SYNC_URL, {
+    const params = new URLSearchParams();
+    if (ownerFilter?.ownerId?.trim()) {
+      params.set('ownerId', ownerFilter.ownerId.trim());
+    }
+    if (ownerFilter?.ownerEmail?.trim()) {
+      params.set('ownerEmail', ownerFilter.ownerEmail.trim());
+    }
+    const url = params.toString()
+      ? `${RAILWAY_TURF_SYNC_URL}?${params.toString()}`
+      : RAILWAY_TURF_SYNC_URL;
+    const res = await fetch(url, {
       headers: { Accept: 'application/json' },
       cache: 'no-store',
     });

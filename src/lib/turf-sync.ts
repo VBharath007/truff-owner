@@ -34,6 +34,8 @@ export interface Turf {
   slug: string;
   name: string;
   sport: string;
+  ownerId?: string;
+  ownerEmail?: string;
   subtitle?: string;
   badge?: string;
   surfaceTag?: string;
@@ -247,25 +249,43 @@ function resolveShuttleMemberPriceForRules(
 ): { price: number; ruleExplanation: string } | null {
   if (rules.length === 0) return null;
   const sortedAsc = [...rules].sort((a, b) => a.membersCount - b.membersCount);
-  const ceiling = sortedAsc.find(r => r.membersCount >= membersCount);
-  if (ceiling) {
-    const price = Math.round(ceiling.priceRupees * multiplier);
-    const baseNote =
-      ceiling.membersCount === membersCount
-        ? `Shuttle rule: ${ceiling.membersCount} players = ₹${ceiling.priceRupees}/hr`
-        : `Shuttle tier (up to ${ceiling.membersCount} players): ₹${ceiling.priceRupees}/hr`;
+  const exactRule = sortedAsc.find(r => r.membersCount === membersCount);
+  if (exactRule) {
+    const price = Math.round(exactRule.priceRupees * multiplier);
+    const baseNote = `Owner rule: ${exactRule.membersCount} players = ₹${exactRule.priceRupees}/hr`;
     return {
       price,
       ruleExplanation: multiplier === 1 ? baseNote : `${multiplier} hrs × (${baseNote})`
     };
   }
+  const firstRule = sortedAsc[0];
+  if (membersCount < firstRule.membersCount) {
+    const perPlayer = firstRule.priceRupees / Math.max(1, firstRule.membersCount);
+    const price = Math.max(1, Math.round(perPlayer * membersCount * multiplier));
+    return {
+      price,
+      ruleExplanation: `${membersCount} players · ₹${Math.round(perPlayer)}/player (from ${firstRule.membersCount}p ₹${firstRule.priceRupees} owner rate)`
+    };
+  }
+  for (let i = 0; i < sortedAsc.length - 1; i++) {
+    const low = sortedAsc[i];
+    const high = sortedAsc[i + 1];
+    if (membersCount > low.membersCount && membersCount < high.membersCount) {
+      const t = (membersCount - low.membersCount) / Math.max(1, high.membersCount - low.membersCount);
+      const basePrice = low.priceRupees + t * (high.priceRupees - low.priceRupees);
+      return {
+        price: Math.round(basePrice * multiplier),
+        ruleExplanation: `${membersCount} players · ${multiplier} hr${multiplier > 1 ? 's' : ''} (between ${low.membersCount}p–${high.membersCount}p owner tiers)`
+      };
+    }
+  }
   const maxRule = sortedAsc[sortedAsc.length - 1];
   const extraMembers = Math.max(0, membersCount - maxRule.membersCount);
-  const perHr = maxRule.priceRupees + extraMembers * (maxRule.priceRupees / maxRule.membersCount) * 0.5;
+  const perHr = maxRule.priceRupees + extraMembers * (maxRule.priceRupees / Math.max(1, maxRule.membersCount)) * 0.5;
   const price = Math.round(perHr * multiplier);
   return {
     price,
-    ruleExplanation: `Scaled ${multiplier} hr${multiplier > 1 ? 's' : ''} from ${maxRule.membersCount}-player shuttle rule (₹${maxRule.priceRupees})`
+    ruleExplanation: `Scaled ${multiplier} hr${multiplier > 1 ? 's' : ''} from ${maxRule.membersCount}-player owner rule (₹${maxRule.priceRupees})`
   };
 }
 
@@ -292,7 +312,7 @@ export function calculateDynamicPrice(
     return {
       price: exactRule.priceRupees,
       isConfiguredRule: true,
-      ruleExplanation: `Owner shuttle rule: ${durationHours} hr, ${membersCount} players = ₹${exactRule.priceRupees}`
+      ruleExplanation: `Owner rule: ${durationHours} hr, ${membersCount} players = ₹${exactRule.priceRupees}`
     };
   }
 

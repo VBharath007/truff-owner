@@ -172,12 +172,20 @@ export function OwnerPortalDashboard({
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [authTab, setAuthTab] = useState<'login' | 'register'>('login');
   const [authViewMode, setAuthViewMode] = useState<'profile' | 'form'>('profile');
-  const [ownerSession, setOwnerSession] = useState<{ name: string; email: string; phone: string; brand: string } | null>({
+  const [ownerSession, setOwnerSession] = useState<{
+    uid?: string;
+    name: string;
+    email: string;
+    phone: string;
+    brand: string;
+  } | null>({
     name: 'Lena / Bharath',
     email: 'bharath@turfarena.in',
     phone: '+91 98421 23456',
     brand: 'Madurai Arena Pro Hub'
   });
+  const ownerSessionRef = React.useRef(ownerSession);
+  ownerSessionRef.current = ownerSession;
   const [authEmailInput, setAuthEmailInput] = useState('');
   const [authPassInput, setAuthPassInput] = useState('');
   const [authNameInput, setAuthNameInput] = useState('');
@@ -186,9 +194,40 @@ export function OwnerPortalDashboard({
   const [showAuthPassword, setShowAuthPassword] = useState(false);
   const [authErrorMsg, setAuthErrorMsg] = useState('');
 
+  function scopeStateForOwner(
+    state: TurfDatabaseState,
+    session: { uid?: string; email: string } | null
+  ): TurfDatabaseState {
+    if (!session?.uid) return state;
+    const uid = session.uid.trim();
+    const email = session.email.trim().toLowerCase();
+    const ownedTurfs = state.turfs.filter((t) => {
+      const idMatch = Boolean(uid) && Boolean(t.ownerId) && t.ownerId === uid;
+      const emailMatch =
+        Boolean(email) &&
+        Boolean(t.ownerEmail) &&
+        t.ownerEmail!.trim().toLowerCase() === email;
+      return idMatch || emailMatch;
+    });
+    const ownedIds = new Set(ownedTurfs.map((t) => t.id));
+    return {
+      turfs: ownedTurfs,
+      leaves: state.leaves.filter((l) => ownedIds.has(l.turfId)),
+      blockedSlots: state.blockedSlots.filter((b) => ownedIds.has(b.turfId)),
+      bookings: state.bookings.filter((b) => ownedIds.has(b.turfId)),
+      teams: (state.teams || []).filter(
+        (t) => Boolean(t.preferredTurfId) && ownedIds.has(t.preferredTurfId || '')
+      ),
+    };
+  }
+
   useEffect(() => {
     const unsubAuth = subscribeOwnerFirebaseAuth((session) => {
-      if (session) setOwnerSession(session);
+      if (session) {
+        setOwnerSession(session);
+        setSelectedTurfId('');
+        void fetchDb(session);
+      }
     });
     return () => unsubAuth();
   }, []);
@@ -206,9 +245,12 @@ export function OwnerPortalDashboard({
     const res = await ownerLoginFirebase(authEmailInput, authPassInput);
     if (res.ok && res.session) {
       setOwnerSession(res.session);
+      setSelectedTurfId('');
+      setDbState({ turfs: [], leaves: [], blockedSlots: [], bookings: [], teams: [] });
       setAuthViewMode('profile');
       setAuthModalOpen(false);
       setAuthErrorMsg('');
+      void fetchDb(res.session);
       showToast(`✓ Signed in as ${res.session.name} (Firebase Live)`);
       return;
     }
@@ -242,9 +284,12 @@ export function OwnerPortalDashboard({
     });
     if (res.ok && res.session) {
       setOwnerSession(res.session);
+      setSelectedTurfId('');
+      setDbState({ turfs: [], leaves: [], blockedSlots: [], bookings: [], teams: [] });
       setAuthViewMode('profile');
       setAuthModalOpen(false);
       setAuthErrorMsg('');
+      void fetchDb(res.session);
       showToast(`🎉 Welcome, ${res.session.name}! Owner account synced on Firebase.`);
       return;
     }
@@ -323,6 +368,8 @@ export function OwnerPortalDashboard({
       name: newTurfName.trim(),
       slug: newSlug || newId,
       sport: newTurfSport,
+      ...(ownerSession?.uid ? { ownerId: ownerSession.uid } : {}),
+      ...(ownerSession?.email ? { ownerEmail: ownerSession.email } : {}),
       subtitle: newTurfSubtitle.trim() || `Tournament Ready · ${newTurfSport}`,
       badge: newTurfBadge.trim() || 'Verified Listing',
       surfaceTag: newTurfSurfaceTag.trim() || 'High Performance All-Weather AstroTurf',
@@ -395,7 +442,11 @@ export function OwnerPortalDashboard({
 
     const result = await dispatchOwnerAction(
       'CREATE_TURF',
-      { turf: createdTurf },
+      {
+        turf: createdTurf,
+        ...(ownerSession?.uid ? { ownerId: ownerSession.uid } : {}),
+        ...(ownerSession?.email ? { ownerEmail: ownerSession.email } : {}),
+      },
       dbState
     );
     if (!result.success) {
@@ -503,12 +554,19 @@ export function OwnerPortalDashboard({
 
   // Live Railway API + real-time Firestore subscription (shared across Web, Owner Web & Mobile)
   // with local /api/turf-sync + localStorage fallback when offline
-  async function fetchDb() {
-    const railwayState = await fetchRailwayOwnerState();
-    if (railwayState && railwayState.turfs.length > 0) {
-      setDbState(railwayState);
+  async function fetchDb(sessionOverride?: { uid?: string; email: string } | null) {
+    const activeSession =
+      sessionOverride !== undefined ? sessionOverride : ownerSessionRef.current;
+    const railwayState = await fetchRailwayOwnerState(
+      activeSession?.uid
+        ? { ownerId: activeSession.uid, ownerEmail: activeSession.email }
+        : undefined
+    );
+    if (railwayState && (railwayState.turfs.length > 0 || activeSession?.uid)) {
+      const scoped = scopeStateForOwner(railwayState, activeSession);
+      setDbState(scoped);
       try {
-        localStorage.setItem('turf_owner_static_db', JSON.stringify(railwayState));
+        localStorage.setItem('turf_owner_static_db', JSON.stringify(scoped));
       } catch {}
       return;
     }
@@ -520,7 +578,8 @@ export function OwnerPortalDashboard({
       if (!res.ok) return;
       const json = await res.json();
       if (json && json.success && json.data) {
-        setDbState((prev) => prev || json.data);
+        const scoped = scopeStateForOwner(json.data, activeSession);
+        setDbState((prev) => prev || scoped);
       }
     } catch {}
   }
@@ -530,7 +589,9 @@ export function OwnerPortalDashboard({
       const cached = localStorage.getItem('turf_owner_static_db');
       if (cached) {
         const parsed = JSON.parse(cached) as TurfDatabaseState;
-        if (parsed?.turfs?.length) setDbState(parsed);
+        if (parsed?.turfs?.length && !ownerSessionRef.current?.uid) {
+          setDbState(parsed);
+        }
       }
     } catch {}
 
@@ -538,13 +599,15 @@ export function OwnerPortalDashboard({
 
     const unsub = subscribeOwnerFirestoreState(
       (liveState) => {
-        if (liveState.turfs.length > 0 || liveState.bookings.length > 0) {
-          setDbState(liveState);
+        const activeSession = ownerSessionRef.current;
+        if (liveState.turfs.length > 0 || liveState.bookings.length > 0 || activeSession?.uid) {
+          const scoped = scopeStateForOwner(liveState, activeSession);
+          setDbState(scoped);
           try {
-            localStorage.setItem('turf_owner_static_db', JSON.stringify(liveState));
+            localStorage.setItem('turf_owner_static_db', JSON.stringify(scoped));
           } catch {}
         } else {
-          void fetchDb();
+          void fetchDb(activeSession);
         }
       },
       () => {
@@ -557,6 +620,31 @@ export function OwnerPortalDashboard({
   // Active turf object
   const activeTurf: Turf = useMemo(() => {
     if (!dbState?.turfs?.length) {
+      if (ownerSession?.uid) {
+        return {
+          id: '',
+          slug: '',
+          name: 'No Turf Created Yet',
+          sport: 'Football',
+          ownerId: ownerSession.uid,
+          ownerEmail: ownerSession.email,
+          location: {
+            address: 'Create your first turf arena',
+            area: '',
+            city: '',
+            state: 'Tamil Nadu',
+            lat: 9.9252,
+            lng: 78.1198,
+            googleMapsUrl: ''
+          },
+          description: 'No turfs added under your owner account yet.',
+          images: ['/images/arena.jpg'],
+          operatingHours: { openHour: 6, closeHour: 23 },
+          defaultHourlyRate: 0,
+          facilities: [],
+          pricingRules: []
+        };
+      }
       return {
         id: 'turf-1',
         slug: 'madurai-arena-pro',
@@ -584,7 +672,7 @@ export function OwnerPortalDashboard({
       };
     }
     return dbState.turfs.find(t => t.id === selectedTurfId) || dbState.turfs[0];
-  }, [dbState, selectedTurfId]);
+  }, [dbState, selectedTurfId, ownerSession]);
 
   // Sync edit turf inputs when active turf changes
   useEffect(() => {
@@ -598,8 +686,9 @@ export function OwnerPortalDashboard({
   }, [activeTurf]);
 
   const turfsList = useMemo<Turf[]>(() => {
-    return dbState?.turfs?.length ? dbState.turfs : [activeTurf];
-  }, [dbState?.turfs, activeTurf]);
+    if (dbState?.turfs?.length) return dbState.turfs;
+    return ownerSession?.uid ? [] : [activeTurf];
+  }, [dbState?.turfs, activeTurf, ownerSession]);
 
   const activeTurfIndex = useMemo(() => {
     const idx = turfsList.findIndex(t => t.id === activeTurf.id);
@@ -4334,7 +4423,17 @@ export function OwnerPortalDashboard({
                     </div>
                   </div>
                   <div className="liquid-field-group">
-                    <label className="liquid-label">Location / Area *</label>
+                    <label className="liquid-label" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <span>Location / Area *</span>
+                      <a
+                        href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${newTurfName || 'Turf'} ${newTurfArea} ${newTurfCity}`.trim())}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        style={{ fontSize: '11px', color: accentHex, fontWeight: 700, textDecoration: 'underline' }}
+                      >
+                        📍 Mark on Google Maps (GMB) ↗
+                      </a>
+                    </label>
                     <div className="liquid-input-wrap">
                       <span className="liquid-input-icon">📍</span>
                       <input
@@ -4715,12 +4814,20 @@ export function OwnerPortalDashboard({
                   </div>
                 </div>
                 <div className="liquid-field-group">
-                  <label className="liquid-label">Google Maps Link (optional)</label>
+                  <label className="liquid-label">Google Maps / GMB Place Link (auto-syncs Turf Name)</label>
                   <input
                     type="url"
-                    placeholder="https://maps.google.com/?q=..."
+                    placeholder="https://www.google.com/maps/place/Your+Turf+Name/@..."
                     value={newTurfMapsUrl}
-                    onChange={(e) => setNewTurfMapsUrl(e.target.value)}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setNewTurfMapsUrl(val);
+                      const placeMatch = val.match(/\/maps\/place\/([^/@?#]+)/i);
+                      if (placeMatch?.[1]) {
+                        const decoded = decodeURIComponent(placeMatch[1].replace(/\+/g, ' ')).trim();
+                        if (decoded) setNewTurfName(decoded);
+                      }
+                    }}
                     className="liquid-input-field"
                   />
                 </div>
