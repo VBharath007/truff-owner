@@ -403,7 +403,7 @@ export function OwnerPortalDashboard({
         closeHour: newTurfCloseHour,
       },
       defaultHourlyRate: newTurfRate,
-      peakPricePerHour: Number(newTurfPeakRate) || Math.round(newTurfRate * 1.15),
+      peakPricePerHour: Number(newTurfPeakRate) || newTurfRate,
       facilities: newTurfAmenities,
       tags: parsedTags.length > 0 ? parsedTags : [`${newTurfSport} Arena`, 'Floodlit Play'],
       specs: {
